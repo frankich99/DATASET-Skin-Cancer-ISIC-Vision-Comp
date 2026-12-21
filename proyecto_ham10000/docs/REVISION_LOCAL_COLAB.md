@@ -1,6 +1,6 @@
 # Revisión de integración local / Colab
 
-**Estudio:** Evaluación Comparativa de Tres Arquitecturas CNN para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000).
+**Estudio:** Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000).
 
 ## Problemas corregidos
 
@@ -15,12 +15,12 @@
 | Un checkpoint CUDA no podía evaluarse explícitamente en CPU | `--device cpu --num-workers 0`, sin modificar la configuración guardada; dispositivo de inferencia registrado por separado. |
 | Mediciones alternativas podían duplicarse o mezclar CPU/GPU al comparar | Selección `--subcarpeta-evaluacion`, rechazo de duplicados/entornos mezclados y etiqueta CPU correcta aunque el equipo tenga GPU disponible. |
 | Requisitos CUDA fuera del paquete portable | Requisitos CUDA, comunes y opcionales de notebook dentro de `python/`. Colab conserva su PyTorch compatible. |
-| Cuaderno limitado a una CNN y entrenamiento/evaluación poco explícitos | Controles para las tres arquitecturas, validación/test protegidos, 7 escenarios test por modelo, métricas y eficiencia, ROC/figuras, discusión y exportación de evidencias. |
+| Cuaderno limitado a una CNN y entrenamiento/evaluación poco explícitos | Controles para las cinco arquitecturas (CNN + ViT), validación/test protegidos, 7 escenarios test por modelo (35 en total), métricas y eficiencia, ROC/figuras, discusión y exportación de evidencias. |
 | Referencias documentales a ZIP de 28 MiB y validación solo estática | Contenido portable descrito con precisión; tamaño informado al empaquetar. Documentación distingue ejecución local, simulación y nube real pendiente. |
 
 ## Validación efectuada
 
-- **22 pruebas del proyecto**: 10 de pipeline, 2 de integración y 10 de runtime/artefactos; más **4 pruebas del descargador**.
+- **25 pruebas del proyecto**: 13 de pipeline (incl. verificación de `convnext_tiny` y `vit_b_16`), 2 de integración y 10 de runtime/artefactos; más **4 pruebas del descargador**.
 - Integración con imágenes **sintéticas**, incluida interrupción tras la primera época y continuación real de la segunda; checkpoint CUDA evaluado en CPU sin editarlo; fallo de escritura sin publicar una evaluación incompleta.
 - Extracción segura, rutas maliciosas/enlaces/colisiones, recuperación de una extracción completa, rechazo de destinos no acreditados y limpieza exclusiva del directorio temporal creado por la prueba.
 - Detección y ejecución de la rama Colab **simuladas**, sin credenciales ni autenticación real.

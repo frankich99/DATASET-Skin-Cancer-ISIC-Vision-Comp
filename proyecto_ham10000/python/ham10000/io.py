@@ -41,23 +41,28 @@ def sha256(path):
 
 
 def cargar_split(path, data_root):
+    from . import CLASES
+
     rows = leer_csv(path)
     required = {"image_id", "lesion_id", "dx", "group_id", "split", "relative_path"}
     if not rows or not required.issubset(rows[0]):
         raise ValueError("El CSV no tiene el esquema de partición requerido.")
     root = Path(data_root).resolve()
     ids = set()
-    groups = {}
+    owners = {field: {} for field in ("group_id", "lesion_id", "sha256") if field in rows[0]}
     for row in rows:
         if row["image_id"] in ids:
             raise ValueError("Identificador de imagen repetido en el split.")
         ids.add(row["image_id"])
-        if row["split"] not in {"train", "val", "test"}:
+        split = row["split"]
+        if split not in ("train", "val", "test"):
             raise ValueError("Partición desconocida.")
-        group = row["group_id"]
-        if group in groups and groups[group] != row["split"]:
-            raise ValueError("Fuga detectada: un grupo cruza particiones.")
-        groups[group] = row["split"]
+        if row["dx"] not in CLASES:
+            raise ValueError(f"Clase desconocida: {row['dx']}")
+        for field, owner in owners.items():
+            key = row[field]
+            if not key or owner.setdefault(key, split) != split:
+                raise ValueError(f"Identificador ausente o cruce entre particiones por {field}: {key!r}.")
         file = (root / row["relative_path"]).resolve()
         if not file.is_relative_to(root) or not file.is_file():
             raise ValueError(f"Imagen ausente o ruta no permitida: {row['relative_path']}")

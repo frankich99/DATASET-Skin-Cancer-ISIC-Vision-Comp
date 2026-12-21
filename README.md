@@ -1,13 +1,13 @@
-# Evaluación Comparativa de Tres Arquitecturas CNN para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)
+# Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)
 
 [![Python](https://img.shields.io/badge/Python-3.12.8-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.11.0%2Bcu128-EE4C2C.svg)](https://pytorch.org/)
 [![TorchVision](https://img.shields.io/badge/torchvision-0.26.0%2Bcu128-orange.svg)](https://pytorch.org/)
 [![CUDA](https://img.shields.io/badge/CUDA-12.8%20%7C%20GTX%201650-76B900.svg)](https://developer.nvidia.com/cuda-zone)
-[![IEEE Format](https://img.shields.io/badge/IEEEtran-8%20pages-00629B.svg)](proyecto_ham10000/latex/paper_ieee.pdf)
-[![Report](https://img.shields.io/badge/Informe%20T%C3%A9cnico-50%20pages-1B4965.svg)](proyecto_ham10000/latex/main.pdf)
-[![Slides](https://img.shields.io/badge/Presentaci%C3%B3n-11%20slides-D96B43.svg)](proyecto_ham10000/presentacion/presentacion_grupo09.pdf)
-[![Reproducibility](https://img.shields.io/badge/Reproducibilidad-100%25%20Auditada-1F8A70.svg)](proyecto_ham10000/PLAN_TRABAJO.md)
+[![IEEE Format](https://img.shields.io/badge/IEEEtran-9%20pages-00629B.svg)](proyecto_ham10000/latex/paper_ieee.pdf)
+[![Report](https://img.shields.io/badge/Informe%20T%C3%A9cnico-58%20pages-1B4965.svg)](proyecto_ham10000/latex/main.pdf)
+[![Slides](https://img.shields.io/badge/Presentaci%C3%B3n%202026--12--20-11%20slides-D96B43.svg)](proyecto_ham10000/PRESENTACION_2026-12-20/presentacion_grupo09_2026-12-20.pdf)
+[![Reproducibility](https://img.shields.io/badge/Reproducibilidad-40%2F40%20Auditada-1F8A70.svg)](proyecto_ham10000/PLAN_TRABAJO.md)
 
 **Universidad Nacional de San Antonio Abad del Cusco (UNSAAC)**  
 Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica  
@@ -29,11 +29,13 @@ Escuela Profesional de Ingeniería Informática y de Sistemas
 
 ## 1. Resumen Ejecutivo de la Investigación
 
-Este proyecto implementa y documenta un estudio experimental riguroso y reproducible que compara tres familias convolucionales compactas mediante transferencia de aprendizaje sobre el benchmark internacional **HAM10000** (*Human Against Machine with 10,000 training images*, Tschandl et al., *Scientific Data* 2018):
+Este proyecto implementa y documenta un estudio experimental riguroso y reproducible que compara **cinco arquitecturas (cuatro CNN y un Vision Transformer)** con pesos `IMAGENET1K_V1` mediante transferencia de aprendizaje sobre el benchmark internacional **HAM10000** (*Human Against Machine with 10,000 training images*, Tschandl et al., *Scientific Data* 2018):
 
 1. **ResNet-18** (bloques residuales estándar $3\times 3$, 11.18 M parámetros).
 2. **EfficientNet-B0** (escalado compuesto MBConv con atención Squeeze-and-Excitation, 4.02 M parámetros).
 3. **MobileNetV3-Small** (convoluciones separables en profundidad y activaciones *hard-swish*, 1.53 M parámetros).
+4. **ConvNeXt-Tiny** (CNN moderna: `DWConv` $7\times 7$, `LayerNorm`, `GELU`, 27.83 M parámetros — #2 en Mery et al., 2022).
+5. **ViT-B/16** (Vision Transformer puro: 196 parches $16\times 16$, 12 capas MHSA, 85.80 M parámetros — #1 en Mery et al., 2022).
 
 ### Principales retos metodológicos abordados:
 - **Desbalance extremo (58.3 : 1):** la clase mayoritaria `nv` (nevus melanocítico) concentra el **66.95%** (6 705 imágenes), mientras `df` (dermatofibroma) representa apenas el **1.15%** (115 imágenes).
@@ -49,32 +51,34 @@ Todos los experimentos fueron ejecutados íntegramente en hardware local verific
 
 ### A. Desempeño en el conjunto `test` limpio ($n = 1\,503$)
 
-| Arquitectura | Accuracy | **Macro Prec.** | Macro F1 | Bal. Acc. | Recall `mel` | AUC OVR | Tiempo/época | Latencia GPU (`batch=1`) | VRAM pico |
+| Arquitectura | Accuracy | **Macro Prec.** | **Macro F1** | Bal. Acc. | Recall `mel` (FP) | AUC OVR | Med. activa `ft`/ép. | Latencia GPU (`batch=1`) | VRAM pico |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **ResNet-18** | **0.8031** | 0.6591 | **0.6786** | **0.7174** | 0.6012 | **0.9596** | **127.5 s** | **7.22 ms** *(6.86–9.46)* | 434.2 MiB |
-| **EfficientNet-B0** | 0.8004 | **0.6741** | 0.6778 | 0.7025 | **0.6607** | 0.9587 | 188.6 s | 24.60 ms *(22.49–34.82)* | 805.7 MiB |
-| **MobileNetV3-Small** | 0.7625 | 0.6474 | 0.5700 | 0.5604 | 0.4167 | 0.9407 | 156.3 s | 22.40 ms *(15.26–22.40)* | **211.8 MiB** |
+| **ResNet-18** | 0.8031 | 0.6591 | 0.6786 | 0.7174 | 0.6012 (92) | 0.9596 | **121.8 s** | **7.22 ms** *(6.86–9.46)* | 434.2 MiB |
+| **EfficientNet-B0** | 0.8004 | 0.6741 | 0.6778 | 0.7025 | 0.6607 (117) | 0.9587 | 198.5 s | 24.60 ms *(22.49–34.82)* | 805.7 MiB |
+| **MobileNetV3-Small** | 0.7625 | 0.6474 | 0.5700 | 0.5604 | 0.4167 (79) | 0.9407 | 159.6 s | 22.40 ms *(15.26–22.40)* | **211.8 MiB** |
+| **ConvNeXt-Tiny** | 0.8224 | 0.7779 | 0.7609 | **0.7699** | **0.6726** (122) | **0.9717** | 518.6 s* | 17.76 ms *(17.16–18.08)* | 1 250.8 MiB |
+| **ViT-B/16** | **0.8483** | **0.7930** | **0.7758** | 0.7658 | 0.4881 (**32**) | 0.9658 | 603.9 s* | 28.00 ms *(27.98–28.22)* | 2 042.2 MiB |
 
-> **Nota sobre latencia:** mide exclusivamente el paso `forward()` en GPU FP32 con `batch=1` (10 warmup + 50 mediciones sincronizadas con CUDA), sin lectura E/S ni preprocesamiento en CPU.
+> **Baseline mayoritaria (`nv`):** Accuracy `0.6687` | Macro F1 `0.1145`. **Nota de latencia:** mide exclusivamente `forward()` en GPU FP32 con `batch=1` (10 warmup + 50 mediciones sincronizadas con CUDA), sin E/S ni preprocesamiento en CPU. \*Las épocas 2–3 de `convnext_tiny` y 17 de `vit_b_16` incluyeron suspensión de Windows; se reporta aquí la mediana activa de ajuste fino (`ft`).
 
-### B. Análisis comparativo de Precisión (Precision) vs. Exactitud (Accuracy)
-- **Líder en Precisión Macro:** **EfficientNet-B0 lidera con 67.41%** (frente a 65.91% de ResNet-18 y 64.74% de MobileNetV3-Small), destacando en queratosis actínica (`akiec`: **85.71%**) y nevus (`nv`: **92.97%**), al cometer menor cantidad de falsas alarmas.
-- **Líder en Balance Global y Eficiencia:** **ResNet-18** logra el mejor equilibrio operativo: lidera en **Exactitud global (80.31%)**, **Macro F1 (0.6786)**, **Exactitud balanceada (0.7174)** y **AUC OVR (0.9596)**, requiriendo **3.4× menor latencia en GPU (7.22 ms)** que EfficientNet-B0 (24.60 ms).
-- **Rigor estadístico:** La diferencia puntual de apenas $\Delta = 0.00084$ en Macro F1 entre ResNet-18 y EfficientNet-B0 **no demuestra superioridad estadística ni equivalencia** (análisis *bootstrap* pareado por 1 118 grupos independientes en `test`: IC 95% `[-0.0429, +0.0464]`).
+### B. Hallazgos principales y rigor estadístico (`bootstrap` pareado, 10 000 réplicas, 1 118 grupos)
+- **Jerarquía de Unidad III reproducida exactamente:** `ViT-B/16 (0.7758) > ConvNeXt-Tiny (0.7609) > ResNet-18 (0.6786) > EfficientNet-B0 (0.6778) > MobileNetV3-Small (0.5700)`.
+- **Salto estadísticamente significativo:** `vit_b_16 − resnet18`: **`+0.0972`** (IC95% `[+0.0470, +0.1507]`); `convnext_tiny − resnet18`: **`+0.0823`** (IC95% `[+0.0340, +0.1328]`). Entre #1 y #2 (`vit_b_16 − convnext_tiny`): `+0.0149` (IC95% `[-0.0317, +0.0639]`, empate estadístico). Entre `resnet18` y `efficientnet_b0`: `+0.00084` (IC95% `[-0.0426, +0.0445]`).
+- **Dualidad clínica vs. global:** **ViT-B/16** lidera globalmente (Acc `0.8483`, Macro Prec. `0.7930`, Macro F1 `0.7758`, `mel` Prec. `0.7193`, `vasc` AUC `1.0000`) y en ruido, pero presenta perfil conservador en `mel` (`R=0.4881`, 61 `mel→nv`) y `val_loss` creciente (`0.4979` ép. 6 → `1.1356` ép. 20). **ConvNeXt-Tiny** lidera en `Bal. Acc.` (`0.7699`), `AUC OVR` (`0.9717`), `Recall mel` (`0.6726`), `df` (`17/17`) y `blur_2` (`0.5734`), siendo **1.58× más rápido** y **−38.8% VRAM** que `ViT-B/16`. **ResNet-18** mantiene la menor latencia GPU (`7.22 ms`).
 
 ### C. Robustez frente a perturbaciones y mitigación espacial en `test` (Macro F1)
 
-| Condición evaluada | Parámetro | ResNet-18 | EfficientNet-B0 | MobileNetV3-Small |
-|---|---|:---:|:---:|:---:|
-| **Referencia limpia (`clean`)** | $\sigma = 0$ | **0.6786** | 0.6778 | 0.5700 |
-| **Ruido gaussiano (`noise_002`)** | $\sigma = 0.02$ | **0.4561** | 0.2745 | 0.3580 |
-| **Ruido severo (`noise_005`)** | $\sigma = 0.05$ | 0.2710 | 0.1201 *(Rec. mel: 0.00)* | **0.3079** |
-| **Desenfoque moderado (`blur_1`)** | radio = 1 px | **0.5769** | 0.5167 | 0.5398 |
-| **Desenfoque severo (`blur_2`)** | radio = 2 px | **0.4895** | 0.2815 | 0.3949 |
-| **Mitigación Mediana (`+median_3`)** | $3\times 3$ sobre `n005` | **0.4624** *(Rec. mel: 0.619)* | 0.4383 *(Rec. mel: 0.310)* | 0.3804 |
-| **Mitigación Gaussiana (`+gaussian_1`)** | $r=1.0$ sobre `n005` | **0.5104** *(Rec. mel: **0.691**)* | 0.4518 *(Rec. mel: 0.125)* | 0.4505 |
+| Condición evaluada | Parámetro | ResNet-18 | EfficientNet-B0 | MobileNetV3-S | ConvNeXt-Tiny | ViT-B/16 |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| **Referencia limpia (`clean`)** | $\sigma = 0$ | 0.6786 | 0.6778 | 0.5700 | 0.7609 | **0.7758** |
+| **Ruido gaussiano (`noise_002`)** | $\sigma = 0.02$ | 0.4561 | 0.2745 | 0.3580 | 0.6286 | **0.7651** |
+| **Ruido severo (`noise_005`)** | $\sigma = 0.05$ | 0.2710 | 0.1201 | 0.3079 | 0.4692 | **0.6400** |
+| **Desenfoque moderado (`blur_1`)** | radio = 1 px | 0.5769 | 0.5167 | 0.5398 | 0.6876 | **0.7038** |
+| **Desenfoque severo (`blur_2`)** | radio = 2 px | 0.4895 | 0.2815 | 0.3949 | **0.5734** | 0.5491 |
+| **Mitigación Mediana (`+median_3`)** | $3\times 3$ s/ `n005` | 0.4624 | 0.4383 | 0.3804 | 0.5279 | **0.6590** |
+| **Mitigación Gaussiana (`+gaussian_1`)** | $r=1.0$ s/ `n005` | 0.5104 | 0.4518 | 0.4505 | 0.5942 | **0.6533** |
 
-> **Hallazgo crítico de mitigación:** El filtro `gaussian_1` recupera entre **+0.14 y +0.33** puntos de Macro F1 sobre `noise_005` sin reentrenar. Sin embargo, constituye una **mitigación parcial** sujeta a un compromiso operativo: en ResNet-18, aunque el Recall de melanoma sube de `0.6012` a `0.6905`, la **Precision en melanoma desciende de `0.5233` a `0.3648`**, duplicando los falsos positivos de **92 a 202**.
+> **Hallazgo clave de mitigación:** **ViT-B/16** es extraordinariamente robusto ante ruido gaussiano (`noise_002`: caída de solo `-0.0107`; `noise_005`: **`0.6400`** frente al colapso de EfficientNet-B0 en `0.1201`). En CNN, `gaussian_1` sobre `noise_005` aporta **+0.125 a +0.332** puntos de Macro F1, pero en ResNet-18 eleva los falsos positivos en `mel` de **92 a 202** (mitigación parcial).
 
 ---
 
@@ -82,12 +86,12 @@ Todos los experimentos fueron ejecutados íntegramente en hardware local verific
 
 | Entregable | Archivo principal | Descripción técnica |
 |---|---|---|
-| **Informe Técnico Ampliado** | [`proyecto_ham10000/latex/main.pdf`](proyecto_ham10000/latex/main.pdf) | **50 páginas**, tipografía Latin Modern 10 pt, texto y tablas monocromáticas, figuras en color a 300 DPI, 0 advertencias y 0 desbordes. Incluye marco teórico, auditoría criptográfica, fundamentación matemática, desglose por clase, análisis de latencia y código. |
-| **Artículo Científico IEEE** | [`proyecto_ham10000/latex/paper_ieee.pdf`](proyecto_ham10000/latex/paper_ieee.pdf) | **8 páginas**, formato oficial `IEEEtran` de 2 columnas, resumen formal, ecuaciones normalizadas de pérdida ponderada, cuadros de resultados y 19 referencias indexadas. |
-| **Presentación Oral de Defensa** | [`proyecto_ham10000/presentacion/presentacion_grupo09.pdf`](proyecto_ham10000/presentacion/presentacion_grupo09.pdf) | **11 diapositivas** en formato panorámico 16:9 con paleta institucional UNSAAC, tabla comparativa con columna de precisión destacada y mosaico de las 7 clases clínicas reales. |
-| **Guion Cronometrado (10 min)** | [`proyecto_ham10000/presentacion/guion_exposicion_10min.md`](proyecto_ham10000/presentacion/guion_exposicion_10min.md) | **1 032 palabras habladas**, distribución equitativa de 3 min 20 s por integrante (Noe: Diaps. 1–4; Yeni: Diaps. 5–8; Jean Franco: Diaps. 9–11) y banco de 5 preguntas frecuentes. |
-| **Cuaderno Integrado (Jupyter / Colab)** | [`proyecto_ham10000/colab/HAM10000_Grupo09.ipynb`](proyecto_ham10000/colab/HAM10000_Grupo09.ipynb) | **22 celdas**, ejecución dual local (VS Code sin `ModuleNotFoundError`) y Google Colab; invoca el paquete común `ham10000`, valida los 10 015 originales y mantiene controles seguros. |
-| **Paquete Portable Distribuible** | `proyecto_ham10000_colab.zip` | ZIP limpio generado mediante `empaquetar.py` (**44.3 MiB**, CRC verificado), que excluye imágenes pesadas y checkpoints pero incluye fuentes, tablas, gráficos 300 DPI y entregables PDF. |
+| **Informe Técnico Ampliado** | [`proyecto_ham10000/latex/main.pdf`](proyecto_ham10000/latex/main.pdf) | **58 páginas**, tipografía Latin Modern 10 pt, texto y tablas monocromáticas, 18 figuras de resultados en color a 300 DPI. Incluye marco teórico CNN/ViT, auditoría criptográfica, desglose por clase, bootstrap, latencia y código. |
+| **Artículo Científico IEEE** | [`proyecto_ham10000/latex/paper_ieee.pdf`](proyecto_ham10000/latex/paper_ieee.pdf) | **9 páginas**, formato oficial `IEEEtran` de 2 columnas, 5 modelos, 4 contrastes bootstrap, robustez y 18 referencias citadas. |
+| **Presentación Actual (2026-12-20)** | [`proyecto_ham10000/PRESENTACION_2026-12-20/presentacion_grupo09_2026-12-20.pdf`](proyecto_ham10000/PRESENTACION_2026-12-20/presentacion_grupo09_2026-12-20.pdf) | **11 diapositivas** 16:9 (5 modelos, Unidad III Mery et al. 2022, 0 errores / 0 Overfull) + [guion de 10 min](proyecto_ham10000/PRESENTACION_2026-12-20/guion_exposicion_10min.md) (`1 234` palabras + 6 preguntas). *(Versión previa 3 CNN conservada en `presentacion/`.)* |
+| **Auditoría y Consolidación** | [`proyecto_ham10000/resultados/auditoria_resultados.json`](proyecto_ham10000/resultados/auditoria_resultados.json) | **40/40 evaluaciones verificadas** + `comparacion.csv` + 6 contrastes bootstrap pareados. |
+| **Cuaderno Integrado (Jupyter / Colab)** | [`proyecto_ham10000/colab/HAM10000_Grupo09.ipynb`](proyecto_ham10000/colab/HAM10000_Grupo09.ipynb) | **22 celdas**, ejecución dual local y Google Colab con los 5 modelos; `nbformat` válido y controles seguros. |
+| **Paquete Portable Distribuible** | `proyecto_ham10000_colab.zip` | ZIP limpio generado mediante `empaquetar.py` (**58.2 MiB**, CRC verificado), excluye imágenes pesadas y checkpoints. |
 
 ---
 
@@ -207,9 +211,9 @@ pip install -r proyecto_ham10000/python/requirements-common.txt
 pip install -r proyecto_ham10000/python/requirements-notebook.txt
 ```
 
-### Paso 3: Ejecutar la suite completa de pruebas automáticas (26 pruebas)
+### Paso 3: Ejecutar la suite completa de pruebas automáticas (29 pruebas)
 ```powershell
-# 22 pruebas del pipeline, modelos, artefactos y notebook
+# 25 pruebas del pipeline, modelos (CNN + ViT), artefactos y notebook
 $env:PYTHONPATH = "$PWD\proyecto_ham10000\python"
 .\.venv\Scripts\python.exe -m unittest discover -s proyecto_ham10000/python/tests -v
 

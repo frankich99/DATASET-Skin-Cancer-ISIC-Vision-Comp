@@ -20,7 +20,7 @@ SHA-256 y la comparación de baja resolución descartan igualdad de bytes y copi
 \subsection{Construcción del split fijo}
 Se utiliza \texttt{StratifiedGroupKFold} con veinte pliegues, mezcla reproducible y semilla 42. Los pliegues cero a dos forman \texttt{test}; los tres a cinco forman \texttt{val}; los catorce restantes forman \texttt{train}. La estratificación conserva proporciones de clase mientras el agrupamiento mantiene las dependencias juntas \cite{sklearndocs}.
 
-Esta construcción produce aproximadamente 70/15/15, sin prometer porcentajes exactos por imagen porque los grupos no pueden fraccionarse. Los resultados reales son 7\,009 imágenes en \texttt{train} (69.99\%), 1\,503 en \texttt{val} (15.01\%) y 1\,503 en \texttt{test} (15.01\%). La misma asignación se reutiliza en las tres CNN y en Colab. La referencia 80/20 mencionada en orientaciones generales se interpreta como referencial; cualquier otro reparto exigiría fijar un nuevo protocolo antes de experimentar.
+Esta construcción produce aproximadamente 70/15/15, sin prometer porcentajes exactos por imagen porque los grupos no pueden fraccionarse. Los resultados reales son 7\,009 imágenes en \texttt{train} (69.99\%), 1\,503 en \texttt{val} (15.01\%) y 1\,503 en \texttt{test} (15.01\%). La misma asignación se reutiliza en las cinco arquitecturas y en Colab. La referencia 80/20 mencionada en orientaciones generales se interpreta como referencial; cualquier otro reparto exigiría fijar un nuevo protocolo antes de experimentar.
 
 \input{tablas/split.tex}
 

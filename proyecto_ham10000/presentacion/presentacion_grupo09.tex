@@ -162,7 +162,7 @@
 % ==============================================================================
 % DIAPOSITIVA 3: AUDITORÍA SHA-256 Y SPLIT SIN FUGA
 % ==============================================================================
-\begin{frame}{2. Auditoría criptográfica SHA-256 y partición fija sin fuga}
+\begin{frame}{2. Auditoría SHA-256 y partición fija por lesión}
   \centering
   \includegraphics[width=0.98\textwidth,height=1.95cm,keepaspectratio]{10_pipeline.png}
 
@@ -322,8 +322,8 @@
   \vspace{0.10cm}
   \begin{beamercolorbox}[wd=\linewidth,sep=4pt]{block body}
     {\scriptsize
-    $\bullet$ \textbf{\color{naranjaAcc}Líder en Precisión ($TP/(TP+FP)$):} \textbf{EfficientNet-B0 lidera con 67.41\%} (frente a 65.91\% de ResNet-18 y 64.74\% de MobileNetV3-Small). Genera menos falsos positivos en queratosis actínica (\texttt{akiec}: 85.71\%) y nevus (\texttt{nv}: 92.97\%).\\
-    $\bullet$ \textbf{\color{azulInst}Compromiso global de ResNet-18:} Lidera en \textbf{Exactitud (80.31\%)}, \textbf{Macro F1 (0.6786)} y \textbf{AUC (0.9596)}, con una inferencia \textbf{3.4$\times$ más veloz (7.22 ms vs.\ 24.60 ms)}.}
+    \textbf{\color{azulInst}Referencia mayoritaria (\texttt{nv}):} 66.87\% de exactitud y Macro F1 de 0.1145.\\
+    \textbf{\color{azulInst}ResNet-18 y EfficientNet-B0:} $\Delta$ Macro F1 $=0.00084$ (IC95\% $[-0.0426,+0.0445]$). ResNet-18 registra la menor latencia y EfficientNet-B0 la mayor sensibilidad limpia de melanoma.}
   \end{beamercolorbox}
 \end{frame}
 
@@ -378,7 +378,7 @@
   \vspace{0.12cm}
   \begin{beamercolorbox}[wd=\linewidth,sep=4pt]{block body}
     \centering\scriptsize
-    \textbf{\color{azulInst}Hallazgo crítico:} EfficientNet-B0 colapsa en \texttt{noise\_005} (F1 \textbf{0.1201}, Rec.\ \texttt{mel} \textbf{0.0000}). \texttt{gaussian\_1} aporta \textbf{+0.14 a +0.33} pts de Macro F1; en ResNet-18 sube Rec.\ \texttt{mel} (\textbf{0.6012 $\to$ 0.6905}), pero baja Prec.\ \texttt{mel} (\textbf{0.5233 $\to$ 0.3648}; 92 $\to$ 202 FP): mitigación parcial.
+    \textbf{\color{azulInst}Ruido $\sigma=0.05$:} EfficientNet-B0 obtiene Macro F1 de \textbf{0.1201} y sensibilidad de melanoma de \textbf{0.0000}. En ResNet-18, sobre el mismo ruido, el filtro gaussiano eleva la sensibilidad de \textbf{0.1250 a 0.6905} y los falsos positivos de \textbf{11 a 202}. En limpio hubo 92 falsos positivos.
   \end{beamercolorbox}
 \end{frame}
 
@@ -442,7 +442,7 @@
         \scriptsize
         \begin{itemize}\setlength{\itemsep}{3pt}
           \item \textbf{Sin \texttt{patient\_id}:} \texttt{HAM10000\_metadata.csv} identifica lesiones, no pacientes; dos lesiones de una persona podrían separarse.
-          \item \textbf{Test interno y sesgo demográfico:} colección mayoritariamente de piel clara; no sustituye validación multicéntrica externa.
+          \item \textbf{Test interno:} sin validación externa ni resultados estratificados por tono de piel.
           \item \textbf{Varianza y semilla única:} \texttt{df} ($n=17$) y \texttt{vasc} ($n=21$) en \texttt{test} tienen alta varianza; evaluado con \texttt{seed=42}.
           \item \textbf{Uso estrictamente académico:} no constituye producto médico; despliegue web/móvil excluido por indicación docente.
         \end{itemize}
@@ -466,7 +466,7 @@
   \vspace{0.20cm}
   \begin{beamercolorbox}[wd=\linewidth,sep=6pt]{frametitle}
     {\footnotesize\bfseries VEREDICTO FINAL · MEJOR BALANCE OBSERVADO: RESNET-18}\\[2pt]
-    {\scriptsize Sin superioridad estadística en Macro F1 frente a EfficientNet-B0 ($\Delta=0.00084$; IC95\% $[-0.0429,+0.0464]$), ResNet-18 ofrece el mejor balance observado en este protocolo y GTX 1650: mayor \textbf{Bal.\ Acc.\ (0.7174)}, \textbf{AUC OVR (0.9596)}, menor latencia \texttt{forward()} (\textbf{7.22 ms}) y mejor respuesta parcial con \texttt{gaussian\_1}. EfficientNet-B0 lidera en Macro Prec.\ (\textbf{0.6741}) y Rec.\ \texttt{mel} limpio (\textbf{0.6607}), pero colapsa en \texttt{noise\_005}.}
+    {\scriptsize Sin superioridad estadística en Macro F1 frente a EfficientNet-B0 ($\Delta=0.00084$; IC95\% $[-0.0426,+0.0445]$), ResNet-18 ofrece el mejor balance observado en este protocolo y GTX 1650: mayor \textbf{Bal.\ Acc.\ (0.7174)}, \textbf{AUC OVR (0.9596)}, menor latencia \texttt{forward()} (\textbf{7.22 ms}) y mejor respuesta parcial con \texttt{gaussian\_1}. EfficientNet-B0 lidera en Macro Prec.\ (\textbf{0.6741}) y Rec.\ \texttt{mel} limpio (\textbf{0.6607}), pero colapsa en \texttt{noise\_005}.}
   \end{beamercolorbox}
 \end{frame}
 

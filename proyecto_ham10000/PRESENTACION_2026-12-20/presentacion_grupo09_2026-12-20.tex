@@ -1,0 +1,546 @@
+\documentclass[aspectratio=169,10pt,xcolor=table]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noquoting]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+
+\graphicspath{{../latex/img/}}
+
+% ==============================================================================
+% PALETA SOBRIA UNSAAC + ACENTOS POR FAMILIA (CONVNEXT Y VIT)
+% ==============================================================================
+\definecolor{azulInst}{HTML}{1B4965}
+\definecolor{azulSuave}{HTML}{EDF4F8}
+\definecolor{grisTexto}{HTML}{334155}
+\definecolor{grisSuave}{HTML}{F8FAFC}
+\definecolor{bordeSuave}{HTML}{CBD5E1}
+\definecolor{naranjaAcc}{HTML}{D96B43}
+\definecolor{naranjaSuave}{HTML}{FDEEE8}
+\definecolor{verdeAcc}{HTML}{1F8A70}
+\definecolor{verdeSuave}{HTML}{EAF5F2}
+\definecolor{moradoConv}{HTML}{7C3AED}
+\definecolor{moradoSuave}{HTML}{F3EEFF}
+\definecolor{ambarViT}{HTML}{D97706}
+\definecolor{ambarSuave}{HTML}{FEF6E7}
+
+% ==============================================================================
+% CONFIGURACIÓN VISUAL DE BEAMER (16:9, LIMPIA, SIN MUROS DE TEXTO)
+% ==============================================================================
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.60cm, text margin right=0.60cm}
+
+\setbeamercolor{normal text}{fg=black!90,bg=white}
+\setbeamercolor{structure}{fg=azulInst}
+\setbeamercolor{frametitle}{fg=white,bg=azulInst}
+\setbeamercolor{title}{fg=azulInst}
+\setbeamercolor{subtitle}{fg=grisTexto}
+\setbeamercolor{block title}{fg=white,bg=azulInst}
+\setbeamercolor{block body}{fg=black!90,bg=azulSuave}
+\setbeamercolor{item}{fg=azulInst}
+\setbeamercolor{convbox}{fg=black!90,bg=moradoSuave}
+\setbeamercolor{vitbox}{fg=black!90,bg=ambarSuave}
+\setbeamercolor{verdebox}{fg=black!90,bg=verdeSuave}
+\setbeamercolor{naranjabox}{fg=black!90,bg=naranjaSuave}
+
+\setbeamertemplate{itemize item}{\color{azulInst}\rule[0.1ex]{0.65ex}{0.65ex}}
+\setbeamertemplate{itemize subitem}{\color{naranjaAcc}$\triangleright$}
+
+% Encabezado compacto (1 línea)
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.58cm,dp=0.21cm,leftskip=0.60cm,rightskip=0.60cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+  \end{beamercolorbox}%
+  \nointerlineskip%
+  {\color{naranjaAcc}\hrule height 1.2pt}%
+}
+
+% Pie de página discreto
+\setbeamertemplate{footline}{%
+  {\color{bordeSuave}\hrule height 0.5pt}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.31cm,dp=0.14cm,leftskip=0.60cm,rightskip=0.60cm]{footline}%
+    \scriptsize\color{grisTexto}%
+    \textbf{\color{azulInst}UNSAAC · FIEEIM} · Visión por Computador (2026-II)%
+    \hfill%
+    Grupo N.\ 9 · Cinco Arquitecturas (CNN y ViT) en HAM10000%
+    \hfill%
+    \textbf{\color{azulInst}\insertframenumber{} / \inserttotalframenumber}%
+  \end{beamercolorbox}%
+}
+
+% Macros auxiliares para tarjetas limpias y barras discretas
+\newcommand{\tarjetainf}[2]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt,leftskip=2pt,rightskip=2pt]{block body}%
+    {\scriptsize\bfseries\color{azulInst}#1}\\[1.5pt]%
+    {\scriptsize\color{black!88}#2}%
+  \end{beamercolorbox}%
+}
+\newcommand{\tarjetacolor}[4]{%
+  \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt,leftskip=2pt,rightskip=2pt]{#1}%
+    {\scriptsize\bfseries\color{#2}#3}\\[1.5pt]%
+    {\scriptsize\color{black!88}#4}%
+  \end{beamercolorbox}%
+}
+\newcommand{\barra}[2]{\textcolor{#1}{\rule[0.12ex]{#2}{0.75ex}}}
+
+\title[Cinco Arquitecturas en HAM10000]{Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) — HAM10000}
+\author{Grupo N.\ 9 — UNSAAC}
+\date{20 de diciembre de 2026}
+
+\begin{document}
+
+% ==============================================================================
+% DIAPOSITIVA 1: PORTADA
+% ==============================================================================
+\begin{frame}[plain]
+  \vspace*{-0.22cm}
+  \begin{beamercolorbox}[wd=\paperwidth,ht=1.22cm,dp=0.26cm,leftskip=0.60cm,rightskip=0.60cm]{frametitle}
+    \centering
+    {\normalsize\bfseries UNIVERSIDAD NACIONAL DE SAN ANTONIO ABAD DEL CUSCO}\\[2pt]
+    {\footnotesize Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica · E.\ P.\ de Ingeniería Informática y de Sistemas}
+  \end{beamercolorbox}
+  {\color{naranjaAcc}\hrule height 1.8pt}
+
+  \vspace{0.10cm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.18\textwidth}
+      \centering
+      \includegraphics[height=2.85cm,keepaspectratio]{escudo.png}
+    \end{column}
+    \begin{column}{0.80\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=5.5pt]{block body}
+        {\scriptsize\bfseries\color{grisTexto} VISIÓN POR COMPUTADOR (2026-II) · EXPOSICIÓN ACTUALIZADA (5 MODELOS / 40 EVALUACIONES)}\\[4pt]
+        {\Large\bfseries\color{azulInst} Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) — HAM10000}\\[5pt]
+        {\small\color{grisTexto} Clasificación de lesiones cutáneas pigmentadas: auditoría SHA-256, selección desde Unidad III, robustez ante ruido/desenfoque y eficiencia GPU (NVIDIA GTX 1650)}
+      \end{beamercolorbox}
+      \vspace{0.14cm}
+      {\small\color{black!90}
+        \textbf{\color{azulInst}Docente:} Mg.\ Hans Harley Ccacyahuillca Bejar \quad\textbar\quad
+        \textbf{\color{azulInst}Equipo:} Grupo N.\ 9 \quad\textbar\quad
+        \textbf{\color{azulInst}Semestre:} 2026-II
+      }
+      \vspace{0.08cm}\\
+      {\scriptsize\color{grisTexto}
+        \barra{azulInst}{0.32cm}\ ResNet-18 \quad
+        \barra{verdeAcc}{0.32cm}\ EfficientNet-B0 \quad
+        \barra{naranjaAcc}{0.32cm}\ MobileNetV3-Small \quad
+        \barra{moradoConv}{0.32cm}\ ConvNeXt-Tiny \quad
+        \barra{ambarViT}{0.32cm}\ ViT-B/16
+      }
+    \end{column}
+  \end{columns}
+
+  \vspace{0.09cm}
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabularx}{0.86\textwidth}{@{}>{\centering\arraybackslash}p{0.08\textwidth}>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{0.24\textwidth}@{}}
+      \toprule
+      \rowcolor{azulSuave} \textbf{\color{azulInst}N.\textsuperscript{o}} & \textbf{\color{azulInst}Integrante} & \textbf{\color{azulInst}Código Institucional} \\ \midrule
+      1 & Choquenaira Quispe, Noe Franklin & 133962 \\
+      2 & Porroa Sivana, Yeni Ruth & 120893 \\
+      3 & Colque Galindo, Jean Franco & 193109 \\
+      \bottomrule
+    \end{tabularx}
+  \end{center}
+  \vspace{0.05cm}
+  {\centering\scriptsize\color{grisTexto} Cusco -- Perú · \textbf{20 de diciembre de 2026} \par}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 2: HAM10000, 7 CLASES Y DESBALANCE 58.3:1
+% ==============================================================================
+\begin{frame}{1. HAM10000, 7 clases y desbalance extremo (58.3:1)}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.37\textwidth}
+      \centering
+      {\scriptsize\bfseries\color{azulInst} Muestras reales (7 categorías clínicas)}\\[2pt]
+      \includegraphics[height=5.30cm,keepaspectratio]{03_muestras.png}
+    \end{column}
+    \begin{column}{0.61\textwidth}
+      \tarjetainf{HAM10000: 10\,015 imágenes dermatoscópicas ($600\times 450$)}{%
+        \textbf{7\,470} lesiones únicas. La clase \texttt{nv} concentra \textbf{66.95\%} (6\,705) frente a \texttt{df} (\textbf{1.15\%}, 115) y \texttt{vasc} (\textbf{1.42\%}, 142): razón \textbf{58.3:1}.}
+      \vspace{0.08cm}
+      \centering
+      \includegraphics[width=\linewidth,height=2.65cm,keepaspectratio]{01_clases.png}
+      \vspace{0.08cm}
+      \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{block body}
+        {\scriptsize\bfseries\color{azulInst}Retos clínicos y elección de métricas}\\[2pt]
+        {\scriptsize
+        $\bullet$ \textbf{Fronteras difusas:} \texttt{mel}, \texttt{nv} y \texttt{bkl} comparten pigmentación y bordes.\\
+        $\bullet$ \textbf{Múltiples tomas/lesión:} exige agrupar por \texttt{lesion\_id} para evitar fuga.\\
+        $\bullet$ \textbf{Métricas:} \textit{Accuracy} trivial engaña ($66.87\%$); priorizamos \textbf{Macro F1}, \textbf{Macro Prec.}, \textbf{Bal.\ Acc.}, \textbf{Recall \texttt{mel}} y \textbf{AUC OVR}.}
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 3: AUDITORÍA SHA-256 Y PARTICIÓN FIJA SIN FUGA
+% ==============================================================================
+\begin{frame}{2. Auditoría SHA-256 y partición fija sin fuga}
+  \centering
+  \includegraphics[width=0.98\textwidth,height=1.75cm,keepaspectratio]{10_pipeline.png}
+
+  \vspace{0.10cm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.51\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=3.45cm,keepaspectratio]{04_split.png}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=5.5pt]{block body}
+        {\footnotesize\bfseries\color{azulInst}Auditoría e integridad (0 fugas)}
+        \vspace{2pt}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \textbf{Depuración:} \texttt{part\_1}+\texttt{part\_2} consolidados; copias redundantes removidas ($5.20\to 2.71$ GiB).
+          \item \textbf{SHA-256:} 2 pares binarios idénticos (\texttt{HAM\_0002300}, \texttt{HAM\_0001895}) agrupados juntos.
+          \item \textbf{Casi-duplicados:} \textbf{0 pares} entre lesiones distintas ($\mathrm{RMSE}<4.5$, miniaturas $16\times 12$).
+          \item \textbf{\texttt{StratifiedGroupKFold(20)} (seed 42):} \texttt{train} \textbf{7\,009} (70\%) · \texttt{val} \textbf{1\,503} (15\%) · \texttt{test} \textbf{1\,503} (15\%).
+          \item \textbf{Huella fija:} \texttt{split\_sha256: 583779fb...} (compartida por las 5 redes).
+        \end{itemize}
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.10cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=4pt]{verdebox}
+    \centering\scriptsize
+    \textbf{\color{verdeAcc}Preprocesamiento idéntico:} JPEG original RGB (EXIF) $\to$ \textit{letterbox} isotrópico $224\times 224$ + normalización ImageNet · Aumento (volteo, $\pm 30^\circ$, brillo/contraste $[0.9,1.1]$) \textbf{solo en \texttt{train}} con semilla SHA-256 determinista.
+  \end{beamercolorbox}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 4: SELECCIÓN DE 2 NUEVOS MODELOS DESDE UNIDAD III
+% ==============================================================================
+\begin{frame}{3. Selección de 2 nuevos modelos desde Unidad III}
+  {\scriptsize\color{grisTexto}Respuesta directa a la ampliación solicitada por el docente: comparar las 3 CNN previas con las \textbf{2 familias mejor posicionadas} en la Unidad III para clasificación dermatoscópica.\par}
+
+  \vspace{0.10cm}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.17}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}l l c >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{azulSuave} \textbf{\color{azulInst}Arquitectura / Tema U.\ III} & \textbf{\color{azulInst}Fuente del curso} & \textbf{\color{azulInst}Mery Acc.*} & \textbf{\color{azulInst}Decisión y justificación técnica} \\ \midrule
+    \rowcolor{ambarSuave} \color{ambarViT}ViT-B/16 \ {\tiny(Vision Transformer)} & \texttt{13\_Transformers} (p.\ 92) + \texttt{labo 11} & \textbf{0.8429 (\#1)} & \textbf{\color{verdeAcc}SELECCIONADO.} Autoatención global entre parches $16\times 16$; lidera ranking HAM10000 en clase. \\
+    \rowcolor{moradoSuave} \color{moradoConv}ConvNeXt-Tiny \ {\tiny(CNN moderna)} & \texttt{13\_Transformers} (p.\ 92, Mery 2022) & \textbf{0.8190 (\#2)} & \textbf{\color{verdeAcc}SELECCIONADO.} Convoluciones $7\times 7$ + LayerNorm; puente directo entre CNN clásica y ViT. \\ \midrule
+    YOLOv8 (detección) & Unidad III (detección) & N/A & \textbf{\color{naranjaAcc}DESCARTADO.} Requiere cajas (\textit{bounding boxes}); HAM10000 solo trae etiqueta global. \\
+    U-Net (segmentación) & Unidad II (\texttt{labo 06}) & N/A & \textbf{\color{naranjaAcc}DESCARTADO.} Exige máscaras píxel a píxel ausentes en el conjunto oficial. \\
+    f-AnoGAN / Stable Diff. & Unidad III (generativos) & N/A & \textbf{\color{naranjaAcc}DESCARTADO.} Modelan anomalía binaria o síntesis; no clasifican directamente en 7 clases. \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.11cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{naranjabox}
+    \scriptsize
+    \textbf{\color{naranjaAcc}*Aclaración metodológica (Mery et al., 2022 — \texttt{13\_Transformers.pptx.pdf}, p.\ 92):} las exactitudes \textbf{0.8429} (ViT) y \textbf{0.8190} (ConvNeXt) corresponden a un \textbf{test balanceado ($n=210$)}, distinto de nuestro \textbf{test desbalanceado ($n=1\,503$, razón 58.3:1)}. No son comparables en bruto; sirven como criterio de selección de arquitecturas.
+  \end{beamercolorbox}
+
+  \vspace{0.09cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \tarjetacolor{vitbox}{ambarViT}{Pregunta 1: ¿Autoatención global > CNN?}{%
+        Evaluar si ViT-B/16 supera a las 3 CNN en Macro F1 y robustez ante ruido en un GPU modesto de 4 GiB.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \tarjetacolor{convbox}{moradoConv}{Pregunta 2: ¿CNN modernizada = ViT?}{%
+        Medir si ConvNeXt-Tiny iguala al Transformer con menor VRAM, mejor velocidad y sesgo inductivo espacial.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 5: CINCO ARQUITECTURAS COMPARADAS
+% ==============================================================================
+\begin{frame}{4. Cinco arquitecturas comparadas (\texttt{IMAGENET1K\_V1})}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=2.85cm,keepaspectratio]{11_arquitecturas.png}
+
+  \vspace{0.12cm}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.20}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries}l r r l c l@{}}
+    \toprule
+    \rowcolor{azulSuave} \textbf{\color{azulInst}Arquitectura} & \textbf{\color{azulInst}Parámetros} & \textbf{\color{azulInst}Ratio} & \textbf{\color{azulInst}Mecanismo base (activación)} & \textbf{\color{azulInst}Norm.} & \textbf{\color{azulInst}Cabeza adaptada ($\to 7$)} \\ \midrule
+    \color{azulInst}ResNet-18 & 11\,180\,103 (11.18M) & $7.3\times$ & Residuales densos $3\times 3$ (ReLU) & BN & \texttt{fc: Linear(512 $\to$ 7)} \\
+    \color{verdeAcc}EfficientNet-B0 & 4\,016\,515 (4.02M) & $2.6\times$ & MBConv + atención SE (SiLU) & BN & \texttt{classifier[-1]: (1280 $\to$ 7)} \\
+    \color{naranjaAcc}MobileNetV3-Small & 1\,525\,031 (1.53M) & $1.0\times$ & DW-Sep + SE (ReLU / h-swish) & BN & \texttt{classifier[-1]: (1024 $\to$ 7)} \\
+    \rowcolor{moradoSuave} \color{moradoConv}ConvNeXt-Tiny & 27\,825\,511 (27.83M) & $18.3\times$ & DW $7\times 7$ + cuello inv.\ (GELU) & \textbf{LN} & \texttt{classifier[-1]: (768 $\to$ 7)} \\
+    \rowcolor{ambarSuave} \color{ambarViT}ViT-B/16 & 85\,804\,039 (85.80M) & $56.3\times$ & Parches $16\times 16$ + MSA (GELU) & \textbf{LN} & \texttt{heads.head: (768 $\to$ 7)} \\
+    \bottomrule
+  \end{tabular*}
+
+  \vspace{0.12cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=4pt]{block body}
+    \centering\scriptsize
+    \textbf{\color{azulInst}BN vs.\ LN al congelar el extractor:} en las 3 CNN con \textbf{BatchNorm (BN)} se fija \texttt{eval()} para no corromper medias/varianzas acumuladas. \textbf{ConvNeXt-Tiny} y \textbf{ViT-B/16} usan \textbf{LayerNorm (LN)} (normalización por muestra, sin estadísticas de lote).
+  \end{beamercolorbox}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 6: PROTOCOLO HOMOGÉNEO Y ENTRENAMIENTO EN GTX 1650
+% ==============================================================================
+\begin{frame}{5. Protocolo homogéneo y entrenamiento en GTX 1650}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=5.5pt]{block body}
+        {\footnotesize\bfseries\color{azulInst}Configuración común (\texttt{base.json})}
+        \vspace{2.5pt}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{GPU única:} NVIDIA GTX 1650 (4 GiB), PyTorch 2.11.0+cu128, FP32, \texttt{batch=8}, \texttt{workers=4}, \texttt{seed=42}.
+          \item \textbf{2 etapas:} 2 ép.\ cabeza (LR $10^{-4}$) + hasta 18 ép.\ ajuste fino (LR $10^{-5}$, coseno).
+          \item \textbf{Regularización:} AdamW (\texttt{wd} $10^{-4}$), clip $L_2=1.0$, paciencia 5 por Val Macro F1.
+          \item \textbf{CE ponderada (\texttt{train}):} $w_{\mathrm{df}}=12.52$, $w_{\mathrm{vasc}}=10.01$, $w_{\mathrm{mel}}=1.29$, $w_{\mathrm{nv}}=0.21$.
+          \item \textbf{Bloqueo:} \texttt{best.pt} congelado antes de desbloquear \texttt{test} (40 evals totales).
+        \end{itemize}
+      \end{beamercolorbox}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      {\footnotesize\bfseries\color{azulInst}Resultados reales de entrenamiento (selección en \texttt{val})}\par
+      \vspace{0.10cm}
+      \scriptsize
+      \setlength{\tabcolsep}{2.5pt}
+      \renewcommand{\arraystretch}{1.20}
+      \noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\bfseries}l c c c r r@{}}
+        \toprule
+        \rowcolor{azulSuave} \textbf{\color{azulInst}Modelo} & \textbf{\color{azulInst}Ép.} & \textbf{\color{azulInst}Mejor} & \textbf{\color{azulInst}Val F1} & \textbf{\color{azulInst}Med.\ FT} & \textbf{\color{azulInst}VRAM pico} \\ \midrule
+        \color{azulInst}ResNet-18 & 16 & 11 & 0.6927 & \textbf{121.8 s/ép.} & 434.2 MiB \\
+        \color{verdeAcc}EfficientNet-B0 & 20 & 19 & 0.7059 & 198.5 s/ép. & 805.7 MiB \\
+        \color{naranjaAcc}MobileNetV3-S & 19 & 14 & 0.6213 & 159.6 s/ép. & \textbf{211.8 MiB} \\
+        \rowcolor{moradoSuave} \color{moradoConv}ConvNeXt-Tiny & 16 & 11 & 0.7643 & 518.6 s/ép.* & 1\,250.8 MiB \\
+        \rowcolor{ambarSuave} \color{ambarViT}ViT-B/16 & 20 & 17 & \textbf{0.7710} & 603.9 s/ép.* & 2\,042.2 MiB \\
+        \bottomrule
+      \end{tabular*}
+
+      \vspace{0.16cm}
+      \tarjetacolor{naranjabox}{naranjaAcc}{*Suspensiones del sistema (transparencia operativa)}{%
+        \textbf{ConvNeXt-Tiny} registró pausas del SO en ép.\ \textbf{2} (6\,799 s) y \textbf{3} (19\,671 s); \textbf{ViT-B/16} en ép.\ \textbf{17} (8\,553 s). Se reporta \textbf{mediana activa de FT} (épocas continuas). Sin pausa en las 3 CNN.}
+      \vspace{0.10cm}
+      \tarjetacolor{vitbox}{ambarViT}{Sobreajuste de pérdida en ViT-B/16 (calibración vs.\ Macro F1)}{%
+        \texttt{val\_loss} sube de \textbf{0.498} (ép.\ 6) $\to$ \textbf{1.136} (ép.\ 20) con \texttt{train\_ce} $\to 0.008$, pero \textbf{Val Macro F1} crece hasta \textbf{0.7710} (ép.\ 17): logits sobreconfiados, frontera intacta.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 7: DESEMPEÑO GLOBAL EN TEST LIMPIO (n = 1 503)
+% ==============================================================================
+\begin{frame}{6. Desempeño global en test limpio ($n = 1\,503$)}
+  \centering
+  \includegraphics[width=0.98\textwidth,height=2.85cm,keepaspectratio]{comparacion_metricas.png}
+
+  \vspace{0.08cm}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \renewcommand{\arraystretch}{1.17}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries}l c c >{\bfseries}c c c c@{}}
+    \toprule
+    \rowcolor{azulSuave} \textbf{\color{azulInst}Arquitectura} & \textbf{\color{azulInst}Accuracy} & \textbf{\color{azulInst}Macro Prec.} & \textbf{\color{naranjaAcc}Macro F1} & \textbf{\color{azulInst}Bal.\ Acc.} & \textbf{\color{azulInst}Recall \texttt{mel}} & \textbf{\color{azulInst}AUC OVR} \\ \midrule
+    \rowcolor{ambarSuave} \color{ambarViT}ViT-B/16 & \textbf{0.8483} & \textbf{0.7930} & \textbf{\color{ambarViT}0.7758 (1.\textsuperscript{o})} & 0.7658 & 0.4881 & 0.9658 \\
+    \rowcolor{moradoSuave} \color{moradoConv}ConvNeXt-Tiny & 0.8224 & 0.7779 & \color{moradoConv}0.7609 (2.\textsuperscript{o}) & \textbf{0.7699} & \textbf{0.6726} & \textbf{0.9717} \\
+    \color{azulInst}ResNet-18 & 0.8031 & 0.6591 & 0.6786 & 0.7174 & 0.6012 & 0.9596 \\
+    \color{verdeAcc}EfficientNet-B0 & 0.8004 & 0.6741 & 0.6778 & 0.7025 & 0.6607 & 0.9587 \\
+    \color{naranjaAcc}MobileNetV3-Small & 0.7625 & 0.6474 & 0.5700 & 0.5604 & 0.4167 & 0.9407 \\
+    \bottomrule
+  \end{tabular*}
+
+  \vspace{0.10cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{block body}
+    \scriptsize
+    \textbf{\color{azulInst}Baseline mayoritaria (\texttt{nv}):} Acc.\ 0.6687 · Macro F1 0.1145 \quad\textbar\quad
+    \textbf{\color{azulInst}Bootstrap pareado} (10\,000 réplicas, seed 42, 1\,118 grupos):\\[2pt]
+    $\bullet$ \textbf{ViT $-$ ConvNeXt:} $\Delta=+0.0149$, IC95\% $[-0.0317,+0.0639]$ (\textbf{empate estadístico}) \quad
+    $\bullet$ \textbf{ResNet $-$ Eff-B0:} $\Delta=+0.00084$, IC95\% $[-0.0426,+0.0445]$ (empate)\\
+    $\bullet$ \textbf{\color{verdeAcc}ViT $-$ ResNet-18:} $\Delta=+0.0972$, IC95\% $[+0.0470,+0.1507]$ (\textbf{sig.}) \quad
+    $\bullet$ \textbf{\color{verdeAcc}ConvNeXt $-$ ResNet-18:} $\Delta=+0.0823$, IC95\% $[+0.0340,+0.1328]$ (\textbf{sig.})
+  \end{beamercolorbox}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 8: CURVAS ROC Y MATRICES DE CONFUSIÓN (VIT vs CONVNEXT)
+% ==============================================================================
+\begin{frame}{7. Curvas ROC y matrices de confusión (ViT-B/16 vs.\ ConvNeXt-Tiny)}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=3.65cm,keepaspectratio]{roc_comparativa_test_clean.png}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=3.65cm,keepaspectratio]{confusion_vit_b_16_42_test_clean.png}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.14cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \tarjetacolor{vitbox}{ambarViT}{ViT-B/16 — Perfil conservador (\texttt{mel}, $n=168$)}{%
+        \textbf{Melanoma:} P = \textbf{0.719} · R = 0.488 · F1 = \textbf{0.582} · TP = 82 · \textbf{FP = 32} · FN = 86 (AUC 0.912).\\
+        \textbf{Aciertos clave:} \texttt{vasc} \textbf{P = 1.00 / AUC = 1.00} (20/21); \texttt{nv} 954/1\,005; \texttt{df} 15/17 (R = 0.882).\\
+        \textbf{Error típico:} 61 \texttt{mel}$\to$\texttt{nv} y solo 21 \texttt{nv}$\to$\texttt{mel}.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \tarjetacolor{convbox}{moradoConv}{ConvNeXt-Tiny — Perfil sensible (\texttt{mel}, $n=168$)}{%
+        \textbf{Melanoma:} P = 0.481 · R = \textbf{0.673} · F1 = 0.561 · \textbf{TP = 113} · FP = 122 · FN = 55 (\textbf{AUC 0.922}).\\
+        \textbf{Aciertos clave:} \texttt{df} \textbf{17/17 (R = 1.000)}; \texttt{bkl} 122/165; \texttt{vasc} 19/21 (AUC 0.999).\\
+        \textbf{Error típico:} 37 \texttt{mel}$\to$\texttt{nv} y 87 \texttt{nv}$\to$\texttt{mel} (más alertas).}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.08cm}
+  {\centering\scriptsize\color{grisTexto}Lectura clínica: \textbf{ConvNeXt-Tiny} captura \textbf{+31 melanomas} con \texttt{argmax} estándar, pero genera \textbf{+90 falsos positivos}. El punto operativo óptimo se ajusta mediante umbral en \texttt{val}.\par}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 9: ROBUSTEZ A RUIDO/DESENFOQUE Y MITIGACIÓN ESPACIAL
+% ==============================================================================
+\begin{frame}{8. Robustez a ruido/desenfoque y mitigación espacial}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=2.85cm,keepaspectratio]{comparacion_robustez.png}
+
+  \vspace{0.10cm}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.17}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries}l c c c c c | c c@{}}
+    \toprule
+    \rowcolor{azulSuave} \textbf{\color{azulInst}Arquitectura (Macro F1)} & \textbf{\color{azulInst}\texttt{clean}} & \textbf{\color{azulInst}\texttt{noise\_002}} & \textbf{\color{naranjaAcc}\texttt{noise\_005}} & \textbf{\color{azulInst}\texttt{blur\_1}} & \textbf{\color{azulInst}\texttt{blur\_2}} & \textbf{\color{azulInst}+\texttt{median\_3}} & \textbf{\color{azulInst}+\texttt{gaussian\_1}} \\ \midrule
+    \rowcolor{ambarSuave} \color{ambarViT}ViT-B/16 & \textbf{0.7758} & \textbf{0.7651} & \textbf{\color{ambarViT}0.6400} {\tiny (mel 0.530)} & \textbf{0.7038} & 0.5491 & \textbf{0.6590} & \textbf{0.6533} \\
+    \rowcolor{moradoSuave} \color{moradoConv}ConvNeXt-Tiny & 0.7609 & 0.6286 & 0.4692 {\tiny (mel 0.310)} & 0.6876 & \textbf{0.5734} & 0.5279 & 0.5942 \\
+    \color{azulInst}ResNet-18 & 0.6786 & 0.4561 & 0.2710 {\tiny (mel 0.125)} & 0.5769 & 0.4895 & 0.4624 & 0.5104 \\
+    \color{verdeAcc}EfficientNet-B0 & 0.6778 & 0.2745 & \color{naranjaAcc}0.1201 {\tiny (mel \textbf{0.000})} & 0.5167 & 0.2815 & 0.4383 & 0.4518 \\
+    \color{naranjaAcc}MobileNetV3-Small & 0.5700 & 0.3580 & 0.3079 {\tiny (mel 0.083)} & 0.5398 & 0.3949 & 0.3804 & 0.4505 \\
+    \bottomrule
+  \end{tabular*}
+
+  \vspace{0.10cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{vitbox}
+    \centering\scriptsize
+    \textbf{\color{ambarViT}Hallazgo sobresaliente (\texttt{noise\_005}):} \textbf{ViT-B/16} sostiene \textbf{F1 = 0.6400} ($\Delta=-0.136$, Recall \texttt{mel} 0.530) frente al colapso de \textbf{EfficientNet-B0 (0.1201, Recall \texttt{mel} 0.000)}. En \texttt{blur\_2}, lidera \textbf{ConvNeXt-Tiny (0.5734)}. \texttt{gaussian\_1} rescata a las CNN ($+0.125$ a $+0.332$; \texttt{median\_3}: $+0.059$ a $+0.318$), pero en ViT solo suma $+0.013$ y $+0.019$.
+  \end{beamercolorbox}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 10: EFICIENCIA GPU: LATENCIA, VRAM Y TAMAÑO
+% ==============================================================================
+\begin{frame}{9. Eficiencia GPU: latencia \texttt{forward()}, VRAM y tamaño}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\bfseries}l r r r l c@{}}
+    \toprule
+    \rowcolor{azulSuave} \textbf{\color{azulInst}Arquitectura} & \textbf{\color{azulInst}Params} & \textbf{\color{azulInst}\texttt{best.pt}*} & \textbf{\color{azulInst}VRAM pico} & \textbf{\color{azulInst}Latencia \texttt{fwd} limpio (rango ms)} & \textbf{\color{azulInst}vs.\ R-18} \\ \midrule
+    \color{azulInst}ResNet-18 & 11.18M & 128.1 MiB & 434.2 MiB & \barra{azulInst}{0.52cm}\ \textbf{7.22 ms} {\tiny(6.86--9.46)} & \textbf{$1.00\times$} \\
+    \rowcolor{moradoSuave} \color{moradoConv}ConvNeXt-Tiny & 27.83M & 318.7 MiB & 1\,250.8 MiB & \barra{moradoConv}{1.27cm}\ 17.76 ms {\tiny(17.16--18.08)} & $2.46\times$ \\
+    \color{naranjaAcc}MobileNetV3-Small & \textbf{1.53M} & \textbf{17.7 MiB} & \textbf{211.8 MiB} & \barra{naranjaAcc}{1.60cm}\ 22.40 ms {\tiny(15.26--22.40)} & $3.10\times$ \\
+    \color{verdeAcc}EfficientNet-B0 & 4.02M & 46.4 MiB & 805.7 MiB & \barra{verdeAcc}{1.76cm}\ 24.60 ms {\tiny(22.49--34.82)} & $3.41\times$ \\
+    \rowcolor{ambarSuave} \color{ambarViT}ViT-B/16 & 85.80M & 982.1 MiB & 2\,042.2 MiB & \barra{ambarViT}{2.00cm}\ 28.00 ms {\tiny(27.98--28.22)} & $3.88\times$ \\
+    \bottomrule
+  \end{tabular*}
+
+  \vspace{0.24cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=6pt]{block body}
+        {\footnotesize\bfseries\color{azulInst}ResNet-18: menor latencia}\\[3pt]
+        \scriptsize
+        \textbf{7.22 ms} en \texttt{forward()} GPU (\texttt{batch=1}): entre \textbf{2.5$\times$ y 3.9$\times$} más rápida que el resto. Sus convoluciones densas $3\times 3$ aprovecharían kernels muy optimizados de \textbf{cuDNN}.
+      \end{beamercolorbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=6pt]{convbox}
+        {\footnotesize\bfseries\color{moradoConv}ConvNeXt: 1.58$\times$ vs.\ ViT}\\[3pt]
+        \scriptsize
+        Con \textbf{17.76 ms} frente a \textbf{28.00 ms} de ViT, usa \textbf{39\% menos VRAM} (1\,251 vs.\ 2\,042 MiB) y \textbf{3.1$\times$ menos disco} (318.7 vs.\ 982.1 MiB), empatando en Macro F1.
+      \end{beamercolorbox}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=6pt]{naranjabox}
+        {\footnotesize\bfseries\color{naranjaAcc}MobileNetV3-S: menor VRAM}\\[3pt]
+        \scriptsize
+        Solo \textbf{211.8 MiB} pico y \textbf{17.7 MiB} en disco, aunque \textbf{3.1$\times$ más lenta} que ResNet-18 en \texttt{batch=1} (hipótesis: fragmentación de micro-kernels SE/DW) y Macro F1 de 0.5700.
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.20cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{block body}
+    \centering\scriptsize
+    \textbf{\color{azulInst}Alcance:} latencia solo de \texttt{forward()} GPU (\texttt{batch=1}, FP32, sin E/S ni prefiltrado CPU). *\texttt{best.pt} incluye estados AdamW ($\sim 3\times$ el peso FP32 puro). Hipótesis de kernels sin perfilado Nsight.
+  \end{beamercolorbox}
+\end{frame}
+
+% ==============================================================================
+% DIAPOSITIVA 11: LIMITACIONES, CONCLUSIONES Y VEREDICTO FINAL
+% ==============================================================================
+\begin{frame}{10. Limitaciones, conclusiones y veredicto final}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=6pt]{block body}
+        {\footnotesize\bfseries\color{azulInst}Limitaciones del estudio}
+        \vspace{2.5pt}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{Sin \texttt{patient\_id}:} \texttt{HAM10000\_metadata.csv} agrupa por lesión, no por paciente; podrían separarse lesiones distintas de una misma persona.
+          \item \textbf{Validación interna:} sin test externo ni estratificación por tono de piel (Fitzpatrick).
+          \item \textbf{Varianza y semilla única:} \texttt{df} ($n=17$) y \texttt{vasc} ($n=21$) en \texttt{test}; corridas bajo \texttt{seed=42} (sin intervalo multiescenario).
+          \item \textbf{Calibración y alcance:} \texttt{val\_loss} creciente en ViT exige recalibración (temperatura) antes de usar probabilidades; uso estrictamente académico.
+        \end{itemize}
+      \end{beamercolorbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=6pt]{block body}
+        {\footnotesize\bfseries\color{azulInst}Conclusiones principales}
+        \vspace{2.5pt}
+        \scriptsize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Pipeline auditable con \textbf{0 fugas} SHA-256/\texttt{lesion\_id} en las 10\,015 imágenes (\textbf{5 modelos, 40 evaluaciones}).
+          \item \textbf{Salto estadístico real:} ViT-B/16 ($+0.0972$) y ConvNeXt-Tiny ($+0.0823$) superan significativamente a ResNet-18 en Macro F1.
+          \item Entre \#1 y \#2 hay \textbf{empate estadístico} ($\Delta=+0.0149$, IC95\% $[-0.0317,+0.0639]$), pero con perfiles opuestos en \texttt{mel}.
+          \item \textbf{ViT-B/16} redefine la robustez ante ruido (\texttt{noise\_005}: \textbf{0.6400} vs.\ 0.1201 en EfficientNet-B0).
+        \end{itemize}
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.12cm}
+  \begin{beamercolorbox}[wd=\linewidth,sep=5pt]{frametitle}
+    {\footnotesize\bfseries VEREDICTO FINAL · TRES GANADORES SEGÚN EL OBJETIVO DE INGENIERÍA}
+    \vspace{4pt}
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{0.32\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{vitbox}
+          {\scriptsize\bfseries\color{ambarViT}1.\textsuperscript{o} Global y Ruido: ViT-B/16}\\[1.5pt]
+          {\scriptsize Macro F1 \textbf{0.7758} · Acc.\ \textbf{0.8483} · Prec.\ \textbf{0.7930} · \texttt{noise\_005} \textbf{0.6400}. Coste: 2\,042 MiB VRAM, 28.00 ms.}
+        \end{beamercolorbox}
+      \end{column}
+      \begin{column}{0.33\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{convbox}
+          {\scriptsize\bfseries\color{moradoConv}Equilibrio Clínico/GPU: ConvNeXt}\\[1.5pt]
+          {\scriptsize \textbf{Bal.\ Acc.\ 0.7699} · \textbf{AUC 0.9717} · \textbf{Rec.\ \texttt{mel} 0.6726} · \textbf{1.58$\times$ más rápido} que ViT (17.76 ms, $-$39\% VRAM).}
+        \end{beamercolorbox}
+      \end{column}
+      \begin{column}{0.31\textwidth}
+        \begin{beamercolorbox}[wd=\linewidth,sep=4.5pt]{block body}
+          {\scriptsize\bfseries\color{azulInst}Menor Latencia: ResNet-18}\\[1.5pt]
+          {\scriptsize \textbf{7.22 ms} \texttt{forward()} GPU · 434.2 MiB VRAM · Macro F1 0.6786. Línea base CNN ágil y reproducible.}
+        \end{beamercolorbox}
+      \end{column}
+    \end{columns}
+  \end{beamercolorbox}
+\end{frame}
+
+\end{document}

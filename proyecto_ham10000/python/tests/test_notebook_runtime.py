@@ -97,7 +97,8 @@ class NotebookRuntimeTests(unittest.TestCase):
         self.assertEqual("".join(helper["source"]).strip(), (ROOT / "colab/runtime.py").read_text(encoding="utf-8").strip())
         # Ejercitar la orquestación real del notebook sin inferencia ni checkpoints reales.
         evaluation_source = "".join(next(c for c in nb["cells"] if c["id"] == "evaluacion")["source"])
-        models = ("resnet18", "efficientnet_b0", "mobilenet_v3_small")
+        from ham10000 import MODELOS
+        models = tuple(MODELOS)
         with tempfile.TemporaryDirectory() as tmp:
             runs = Path(tmp)
             for model in models:
@@ -114,12 +115,12 @@ class NotebookRuntimeTests(unittest.TestCase):
             self.assertEqual(calls, [])
             namespace["EVALUAR"] = True
             exec(evaluation_source, namespace)
-            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(calls), len(models))
             self.assertTrue(all("--confirmar-test" not in c and "val" in c for c in calls))
             calls.clear()
             namespace["CONFIRMAR_TEST"] = True
             exec(evaluation_source, namespace)
-            self.assertEqual(len(calls), 21)
+            self.assertEqual(len(calls), 7 * len(models))
             self.assertTrue(all("--confirmar-test" in c and "test" in c and "cpu" in c for c in calls))
 
     def test_local_initialization_never_imports_colab(self):

@@ -8,7 +8,7 @@ El interés académico de HAM10000 reside tanto en su tamaño como en sus dificu
 El problema del proyecto se formula como una clasificación multiclase de etiqueta única: dada una imagen, asignar una de las siete categorías presentes en los metadatos. No se pretende localizar una lesión con una caja ni delinear su contorno. Por tanto, la selección de modelos debe corresponder a clasificación y no a detección o segmentación. Compartir el término general de visión computacional no vuelve intercambiables las anotaciones ni los objetivos de esas tareas.
 
 \subsection{Objetivo general}
-Desarrollar y documentar una evaluación comparativa reproducible de ResNet-18, EfficientNet-B0 y MobileNetV3-Small para la clasificación de lesiones cutáneas pigmentadas mediante dermatoscopia (HAM10000), evaluando calidad predictiva, robustez y eficiencia bajo un protocolo común, compatible con recursos limitados y con ejecución complementaria en Colab.
+Desarrollar y documentar una evaluación comparativa reproducible de cinco arquitecturas —cuatro redes convolucionales (ResNet-18, EfficientNet-B0, MobileNetV3-Small y ConvNeXt-Tiny) y un Vision Transformer (ViT-B/16)— para la clasificación de lesiones cutáneas pigmentadas mediante dermatoscopia (HAM10000), evaluando calidad predictiva, robustez y eficiencia bajo un protocolo común, compatible con recursos limitados y con ejecución complementaria en Colab.
 
 \subsection{Objetivos específicos}
 \begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
@@ -21,7 +21,7 @@ Desarrollar y documentar una evaluación comparativa reproducible de ResNet-18, 
 \end{enumerate}
 
 \subsection{Pregunta de investigación, hipótesis y formulación del problema}
-La pregunta central es si una arquitectura compacta puede mantener un desempeño por clase competitivo frente a una referencia residual, reduciendo costo en el equipo disponible. La expectativa de que EfficientNet-B0 o MobileNetV3-Small puedan ofrecer ventajas de eficiencia es una hipótesis de trabajo, no un resultado. Los artículos originales motivan el diseño de los modelos, pero sus mediciones sobre ImageNet o procesadores móviles no predicen automáticamente el resultado en esta laptop \cite{he2016,tan2019,howard2019}.
+La pregunta central es si arquitecturas compactas, modernas o basadas en atención global (ConvNeXt-Tiny y ViT-B/16) pueden mejorar o equilibrar el desempeño por clase frente a la referencia residual (ResNet-18), bajo el mismo presupuesto y partición. Las expectativas provenientes de ImageNet o estudios externos (incluido el referente HAM10000 de Mery et al.\ \cite{mery2022}) son hipótesis de trabajo, no resultados locales \cite{he2016,tan2019,howard2019,liu2022convnext,dosovitskiy2021}.
 
 \begin{table}[htbp]\centering\small
 \caption{Ficha técnica de formulación y alcance experimental del estudio.}
@@ -41,6 +41,6 @@ Alcance excluido del proyecto & Despliegue web/móvil (excluido por indicación 
 \end{table}
 
 \subsection{Relación con los requerimientos docentes}
-La transcripción del curso solicita comparar al menos tres algoritmos, calcular métricas, elaborar un informe y exponer durante diez minutos. La guía escrita enfatiza modelos de aprendizaje profundo y un flujo reproducible. Seleccionar exactamente tres CNN distintas satisface el núcleo común de ambos materiales. Las capturas sobre SLIC, Watershed o cortes de grafos describen segmentación clásica y no se convierten aquí en una exigencia de mezclar tareas. El despliegue interactivo quedó explícitamente excluido del alcance por indicación docente; únicamente resta confirmar con el docente la fecha de la exposición final.
+La transcripción del curso solicita comparar al menos tres algoritmos, calcular métricas, elaborar un informe y exponer durante diez minutos. La guía escrita enfatiza modelos de aprendizaje profundo y un flujo reproducible. Al ampliar las tres CNN iniciales con ConvNeXt-Tiny y ViT-B/16 —las dos arquitecturas líderes en la referencia dermatoscópica de Unidad~III \cite{mery2022}— el estudio evalúa cinco modelos distintos de clasificación. Las tareas de detección (YOLO) y segmentación (U-Net) requieren cajas o máscaras que HAM10000 no incluye de fábrica; no se mezclan con clasificación. El despliegue interactivo quedó explícitamente excluido del alcance por indicación docente.
 
-\figura{10_pipeline.png}{1.0}{Flujo experimental unificado del estudio. El split se fija antes del entrenamiento y es común a las tres arquitecturas. Elaboración propia.}
+\figura{10_pipeline.png}{1.0}{Flujo experimental unificado del estudio. El split se fija antes del entrenamiento y es común a las cinco arquitecturas (4 CNN + ViT). Elaboración propia.}

@@ -1,5 +1,5 @@
 {
-  "source_split": "F:\\unsaac\\vision\\Article -DATASET\\proyecto_ham10000\\data\\processed\\split.csv",
+  "source_split": "data\\processed\\split.csv",
   "images": 10015,
   "classes": {
     "nv": 6705,

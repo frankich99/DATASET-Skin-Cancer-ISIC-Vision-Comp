@@ -56,6 +56,14 @@ def main():
     compare.add_argument("--salida", type=Path, required=True)
     compare.add_argument("--subcarpeta-evaluacion", default=None,
                          help="Selecciona, por ejemplo, evaluacion o evaluacion_cpu sin mezclar mediciones.")
+    audit = commands.add_parser("auditar-resultados", help="Recalcula métricas e IC desde predicciones guardadas.")
+    audit.add_argument("--runs", type=Path, required=True)
+    audit.add_argument("--split", type=Path, required=True)
+    audit.add_argument("--salida", type=Path, required=True)
+    audit.add_argument("--semilla", type=int, default=42, help="Semilla registrada de entrenamiento.")
+    audit.add_argument("--replicas", type=int, default=10_000)
+    audit.add_argument("--semilla-bootstrap", type=int, default=42)
+    audit.add_argument("--subcarpeta-evaluacion", default="evaluacion")
     args = parser.parse_args()
     if args.command == "preparar":
         from ham10000.prepare import preparar
@@ -84,6 +92,11 @@ def main():
     elif args.command == "comparar":
         from ham10000.plots import comparar
         comparar(args.runs, args.salida, evaluation_subdir=args.subcarpeta_evaluacion)
+    elif args.command == "auditar-resultados":
+        from ham10000.replication import auditar_resultados
+        report = auditar_resultados(args.runs, args.split, args.salida, args.semilla, args.replicas,
+                                    args.semilla_bootstrap, args.subcarpeta_evaluacion)
+        print(f"{report['evaluations_verified']} evaluaciones verificadas. Bootstrap: {report['bootstrap']}")
 
 
 if __name__ == "__main__":

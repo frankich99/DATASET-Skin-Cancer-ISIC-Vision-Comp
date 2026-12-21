@@ -1,9 +1,11 @@
 \begin{table}[htbp]\centering\small
-\setlength{\tabcolsep}{6pt}
-\caption{Especificación técnica y parámetros exactos de las tres CNN adaptadas a siete clases (VRAM sintética con batch 2 a $224\times 224$).}
+\setlength{\tabcolsep}{5pt}
+\caption{Especificación técnica y parámetros exactos de las cinco arquitecturas (4 CNN + ViT) adaptadas a siete clases (VRAM sintética con batch 2 a $224\times 224$, FP32).}
 \begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}Xlrr}\toprule
 \textbf{Arquitectura} & \textbf{Mecanismo central} & \textbf{Pesos base} & \textbf{Parámetros} & \textbf{VRAM sintética} \\ \midrule
 \textbf{ResNet-18} & Bloques residuales $3\times 3$ & \texttt{IMAGENET1K\_V1} & 11\,180\,103 & 147 MiB \\
 \textbf{EfficientNet-B0} & MBConv + Squeeze-and-Excitation & \texttt{IMAGENET1K\_V1} & 4\,016\,515 & 208 MiB \\
 \textbf{MobileNetV3-Small} & Depthwise separable + SE + h-swish & \texttt{IMAGENET1K\_V1} & 1\,525\,031 & 58 MiB \\
+\textbf{ConvNeXt-Tiny} & DWConv $7\times 7$ + LayerNorm + GELU & \texttt{IMAGENET1K\_V1} & 27\,825\,511 & 554 MiB \\
+\textbf{ViT-B/16} & Parches $16\times 16$ + MHSA (12 capas) & \texttt{IMAGENET1K\_V1} & 85\,804\,039 & 1\,661 MiB \\
 \bottomrule\end{tabularx}\end{table}

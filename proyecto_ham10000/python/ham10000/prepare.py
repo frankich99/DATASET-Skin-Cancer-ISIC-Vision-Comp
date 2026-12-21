@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -121,6 +122,10 @@ def exportar_carpetas(data_root, split_path, output, size=224, quality=95):
     root = Path(data_root).resolve()
     output = Path(output).resolve()
     rows = cargar_split(split_path, root)
+    split_digest = sha256(split_path)
+    audit_file = Path(split_path).with_name("auditoria.json")
+    audit = json.loads(audit_file.read_text(encoding="utf-8")) if audit_file.is_file() else {}
+    split_seed = audit.get("seed") if audit.get("split_sha256") == split_digest else None
     output.mkdir(parents=True, exist_ok=True)
     (output / ".gitkeep").touch(exist_ok=True)
     for split_name in ("train", "val", "test"):
@@ -189,8 +194,8 @@ def exportar_carpetas(data_root, split_path, output, size=224, quality=95):
         "pesos_clase_train": weights,
         "conteos_split": {s: sum(split_counts[s].values()) for s in ("train", "val", "test")},
         "conteos_por_clase": split_counts,
-        "split_sha256": sha256(split_path),
-        "semilla": 42,
+        "split_sha256": split_digest,
+        "semilla": split_seed,
     }
     guardar_json(output / "estadisticas.json", stats)
     print(

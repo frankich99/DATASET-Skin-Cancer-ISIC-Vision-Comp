@@ -1,10 +1,10 @@
-# Evaluación Comparativa de Tres Arquitecturas CNN para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)
+# Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)
 
 ## Cuaderno integrado local y Google Colab
 
 `HAM10000_Grupo09.ipynb` utiliza **todo el paquete `python/ham10000`**, su CLI, configuración y split fijo. No mantiene una segunda implementación de entrenamiento. Integra controles, utilidades de inicialización, diagnóstico, inventario del código, verificación de datos, entrenamiento/reanudación, evaluación, comparación, figuras, discusión y exportación de evidencias.
 
-Los tres entrenamientos y 24 evaluaciones publicados se completaron en la GTX 1650 local. El cuaderno se verifica con pruebas automáticas y ejecución local en modo de inspección; **esto no acredita una ejecución en una cuenta real de Colab**, todavía pendiente. No incluye despliegue ni constituye diagnóstico clínico.
+El estudio incorpora **cinco arquitecturas** (`resnet18`, `efficientnet_b0`, `mobilenet_v3_small`, `convnext_tiny` y `vit_b_16`, todas con pesos `IMAGENET1K_V1` de `torchvision`) sobre el mismo `split.csv`, total **40 evaluaciones** (`5 val + 35 test`). El cuaderno se verifica con pruebas automáticas y ejecución local en modo de inspección; **esto no acredita una ejecución en una cuenta real de Colab**. No incluye despliegue ni constituye diagnóstico clínico.
 
 ## Ejecutar localmente en VS Code/Jupyter
 
@@ -30,7 +30,7 @@ Los ZIP se copian y extraen de forma segura en `/content/ham10000_sesion/`; los 
 
 ## Contenido portable y resultados de referencia
 
-- Incluye paquete Python completo, dependencias, configuración, manifiestos, notebook, fuentes LaTeX, tablas/figuras/PDF compilados, presentación y `resultados/comparacion.csv` **del experimento local publicado**.
+- Incluye paquete Python completo, dependencias, configuración, manifiestos, notebook, fuentes LaTeX, tablas/figuras/PDF compilados, presentación y el resumen y la auditoría en `resultados/` **del experimento local publicado**.
 - Excluye imágenes originales y exportadas, `.venv`, checkpoints, `runs/`, resultados pesados y salidas nuevas `resultados_notebook/`.
 - La tabla de referencia permite inspeccionar métricas sin entrenar; **no prueba una ejecución nueva**. No permite reconstruir predicciones/ROC nuevas sin los runs/checkpoints originales.
 - No se solicitan claves de Kaggle ni se suben imágenes automáticamente. Use archivos de confianza y respete su licencia.
@@ -47,13 +47,13 @@ Los ZIP se copian y extraen de forma segura en `/content/ham10000_sesion/`; los 
 | `GENERAR_FIGURAS=False` | No regenera ni sustituye gráficos. |
 | `EXPORTAR_EVIDENCIAS=False` | No crea archivos de exportación. |
 
-Para entrenar, active `ENTRENAR` y seleccione `MODELOS_ENTRENAR`: `resnet18`, `efficientnet_b0`, `mobilenet_v3_small`. La configuración base mantiene 224 px, batch 8, FP32, semilla 42 y **num_workers=4 también en Colab**. No se genera un JSON diferente con workers 2. Para otro protocolo, indique otro JSON y otra `RUTA_RUNS` explícitamente; no mezcle resultados.
+Para entrenar, active `ENTRENAR` y seleccione `MODELOS_ENTRENAR`: `resnet18`, `efficientnet_b0`, `mobilenet_v3_small`, `convnext_tiny`, `vit_b_16`. La configuración base mantiene 224 px, batch 8, FP32, semilla 42 y **num_workers=4 también en Colab**. No se genera un JSON diferente con workers 2. Para otro protocolo, indique otro JSON y otra `RUTA_RUNS` explícitamente; no mezcle resultados.
 
 La reanudación exige coincidencia exacta de configuración, arquitectura y SHA del split; usa `last.pt`. Las épocas incompletas se repiten. Una corrida terminada no se reescribe. La misma semilla no garantiza igualdad bit a bit entre GPU/versions. En Colab los checkpoints, historiales y métricas se escriben en Drive (`Grupo09HAM/runs`) y la caché de pesos en `torch_cache`. `/content` desaparece al finalizar la sesión; reconstruirlo y reanudar requiere mismo split/JSON. No se garantiza persistencia ante fallos de almacenamiento o montaje.
 
 ## Evaluación, métricas y figuras
 
-Active `EVALUAR=True`: por defecto evalúa clean en validación de los modelos seleccionados. Solo tras congelar decisiones, active además `CONFIRMAR_TEST=True`: ejecuta 5 condiciones base (clean, noise_002, noise_005, blur_1, blur_2) y 2 mitigaciones (median_3, gaussian_1 sobre noise_005) por modelo, total **21 evaluaciones test**. No reajuste con test.
+Active `EVALUAR=True`: por defecto evalúa clean en validación de los modelos seleccionados. Solo tras congelar decisiones, active además `CONFIRMAR_TEST=True`: ejecuta 5 condiciones base (clean, noise_002, noise_005, blur_1, blur_2) y 2 mitigaciones (median_3, gaussian_1 sobre noise_005) por modelo, total **35 evaluaciones test** para los 5 modelos. No reajuste con test.
 
 Antes de reutilizar una carpeta existente se comprueban `metrics.json`, `predictions.csv`, procedencia del checkpoint/split, todas las muestras y probabilidades. Una carpeta incompleta detiene el flujo, no se omite ni sobrescribe. Las evaluaciones nuevas se publican desde un directorio temporal al terminar ambos archivos.
 
@@ -65,7 +65,7 @@ Se muestran Macro Precision, F1, Balanced Accuracy, sensibilidad de melanoma, AU
 
 `EXPORTAR_EVIDENCIAS=True` crea un ZIP con CSV/JSON, configuración/split y figuras nuevas más un manifiesto de fuentes, SHA-256 y entorno. Excluye imágenes y checkpoints; conserva los runs por separado. Exportar archivos existentes no acredita una ejecución en la sesión actual.
 
-Informe: `latex/main.tex`; artículo: `latex/paper_ieee.tex`; exposición: `presentacion/presentacion_grupo09.tex` y `guion_exposicion_10min.md`. Las cifras publicadas siguen siendo las locales. Un estudio nuevo requiere revisar las 3 validaciones + 21 test y actualizar deliberadamente tablas/figuras/textos, sin afirmar resultados de nube inexistentes. `latex/compilar.py` requiere MiKTeX/TeX Live; la presentación se compila con dos pasadas de `pdflatex`. Empaquete **después** de compilar.
+Informe: `latex/main.tex`; artículo: `latex/paper_ieee.tex`; exposición actual (5 modelos, 10 min): `PRESENTACION_2026-12-20/`; exposición previa (3 CNN): `presentacion/`. Un estudio nuevo requiere revisar las **5 validaciones + 35 test** y actualizar deliberadamente tablas/figuras/textos, sin afirmar resultados de nube inexistentes. `latex/compilar.py` requiere MiKTeX/TeX Live y compila los PDF. Empaquete **después** de compilar.
 
 El notebook se mantiene con `colab/generar_notebook.py` (integra las utilidades de `runtime.py`). Tras cambiarlo, regenere y verifique:
 

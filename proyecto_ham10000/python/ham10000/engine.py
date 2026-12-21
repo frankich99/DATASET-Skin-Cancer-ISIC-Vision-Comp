@@ -17,8 +17,8 @@ import torchvision
 from torch.utils.data import DataLoader
 
 from . import CLASES
-from .data import HAMDataset, MITIGATIONS, worker_seed
-from .io import cargar_split, guardar_csv, guardar_json, sha256
+from .data import HAMDataset, MITIGATIONS, NOISE_SEED, worker_seed
+from .io import cargar_split, guardar_csv, guardar_json, leer_csv, sha256
 from .metrics import calcular
 from .models import cabeza, congelar_backbone, construir
 
@@ -95,8 +95,8 @@ def inferir(model, batches, device):
 
 def entrenar(name, data_root, split_path, config_path, output_root, resume=False):
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
-    if config["epochs"] <= config["head_epochs"] or config["batch_size"] < 2:
-        raise ValueError("epochs debe superar head_epochs; batch_size debe ser al menos 2.")
+    if not 0 <= config["head_epochs"] < config["epochs"] or config["batch_size"] < 2:
+        raise ValueError("Se requiere 0 <= head_epochs < epochs y batch_size >= 2.")
     if config["num_workers"] < 0 or config["patience"] < 1:
         raise ValueError("num_workers y patience no válidos.")
     device = dispositivo(config["device"])
@@ -171,7 +171,9 @@ def entrenar(name, data_root, split_path, config_path, output_root, resume=False
         optimizer.param_groups[0]["lr"] = config["backbone_lr"] * factor
         optimizer.param_groups[1]["lr"] = config["head_lr"] * factor
         train_loader.generator.manual_seed(config["seed"] + epoch)
-        total_loss, seen = 0.0, 0
+        total_loss, seen, objective_weight = 0.0, 0, 0.0
+        objective_sum = torch.zeros((), device=device)
+        unweighted_sum = torch.zeros((), device=device)
         if device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(device)
         for images, labels, _ in train_loader:
@@ -179,15 +181,22 @@ def entrenar(name, data_root, split_path, config_path, output_root, resume=False
             optimizer.zero_grad(set_to_none=True)
             context = torch.amp.autocast("cuda", dtype=torch.float16) if amp else nullcontext()
             with context:
-                loss = criterion(model(images), labels)
-            if not torch.isfinite(loss).item():
+                logits = model(images)
+                loss = criterion(logits, labels)
+            batch_loss = loss.item()
+            if not math.isfinite(batch_loss):
                 raise RuntimeError("Pérdida no finita. Revise datos y AMP.")
+            with torch.no_grad():
+                batch_weight = weights[labels].sum() if config["class_weights"] else len(labels)
+                objective_sum += loss.detach() * batch_weight
+                objective_weight += batch_weight
+                unweighted_sum += torch.nn.functional.cross_entropy(logits.detach().float(), labels, reduction="sum")
             scaler.scale(loss).backward()
             scaler.unscale_(optimizer)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(optimizer)
             scaler.update()
-            total_loss += loss.item() * len(labels)
+            total_loss += batch_loss * len(labels)
             seen += len(labels)
         y, probabilities, _ = inferir(model, val_loader, device)
         scores = calcular(y, probabilities)
@@ -200,6 +209,8 @@ def entrenar(name, data_root, split_path, config_path, output_root, resume=False
         best, stale = (scores["macro_f1"], 0) if improved else (best, stale + 1)
         history.append({"epoch": epoch + 1, "stage": "head" if frozen else "fine_tuning",
                         "train_loss": total_loss / seen, "val_loss": val_loss,
+                        "train_ce_unweighted": unweighted_sum.item() / seen,
+                        "train_objective_global": float(objective_sum / objective_weight),
                         "val_macro_f1": scores["macro_f1"], "val_accuracy": scores["accuracy"],
                         "seconds": seconds,
                         "peak_allocated_mib": torch.cuda.max_memory_allocated(device) / 1024**2 if device.type == "cuda" else None})
@@ -211,9 +222,12 @@ def entrenar(name, data_root, split_path, config_path, output_root, resume=False
         if improved:
             guardar_checkpoint(run / "best.pt", state)
         guardar_checkpoint(last_path, state)
-        guardar_csv(run / "history.csv", history)
+        # El historial de checkpoints anteriores puede carecer de las nuevas columnas.
+        guardar_csv(run / "history.csv", history, fields=list(history[-1]))
         print(f"{name} época {epoch+1}: val macro F1={scores['macro_f1']:.4f}; {seconds:.1f}s", flush=True)
+    peak = max((r["peak_allocated_mib"] for r in history if r["peak_allocated_mib"] is not None), default=None)
     metadata.update(status="completed", training_seconds=elapsed, best_val_macro_f1=best,
+                    peak_training_allocated_mib=peak,
                     completed_epochs=len(history), sessions=sessions)
     guardar_json(run / "run.json", metadata)
     return run
@@ -272,13 +286,22 @@ def evaluar(checkpoint_path, data_root, split_path, output, split="val", conditi
                 latencies.append((time.perf_counter() - begun) * 1000)
     run_record = Path(checkpoint_path).parent / "run.json"
     total_seconds = checkpoint["elapsed_seconds"]
+    full_history = checkpoint["history"]
     if run_record.exists():
         record = json.loads(run_record.read_text(encoding="utf-8"))
-        if record.get("split_sha256") == checkpoint["split_sha256"] and record.get("config") == training_config:
+        if (record.get("status") == "completed" and record.get("model") == checkpoint["model_name"]
+                and record.get("split_sha256") == checkpoint["split_sha256"] and record.get("config") == training_config):
             total_seconds = record.get("training_seconds", total_seconds)
-    peaks = [r["peak_allocated_mib"] for r in checkpoint["history"] if r["peak_allocated_mib"] is not None]
+            if (summary := record.get("peak_training_allocated_mib")) is not None:
+                full_history = [{"peak_allocated_mib": summary}]
+            elif (history_file := run_record.with_name("history.csv")).is_file():
+                recorded = leer_csv(history_file)
+                if len(recorded) == record.get("completed_epochs"):
+                    full_history = recorded
+    peaks = [float(r["peak_allocated_mib"]) for r in full_history if r["peak_allocated_mib"] not in (None, "")]
     result.update(model=checkpoint["model_name"], split=split, condition=condition, mitigation=mitigation,
                   seed=config["seed"], split_sha256=checkpoint["split_sha256"],
+                  noise_seed=NOISE_SEED if condition.startswith("noise_") else None,
                    checkpoint_sha256=sha256(checkpoint_path), environment=entorno(),
                    evaluation_device=str(device), evaluation_num_workers=config["num_workers"],
                   latency_median_ms=float(np.median(latencies)), latency_p95_ms=float(np.percentile(latencies, 95)),

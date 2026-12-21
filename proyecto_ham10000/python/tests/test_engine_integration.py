@@ -52,6 +52,9 @@ class IntegrationTests(unittest.TestCase):
             self.assertTrue((run / "best.pt").is_file())
             entrenar("resnet18", data, split_path, config_path, root / "runs", resume=True)
             self.assertEqual(len(torch.load(run / "last.pt", weights_only=True, map_location="cpu")["history"]), 2)
+            history = engine.leer_csv(run / "history.csv")
+            for field in ("train_objective_global", "train_ce_unweighted"):
+                self.assertTrue(all(np.isfinite(float(row[field])) for row in history))
             before = {p.name: sha256(p) for p in run.iterdir() if p.is_file()}
             entrenar("resnet18", data, split_path, config_path, root / "runs", resume=True)
             self.assertEqual(before, {p.name: sha256(p) for p in run.iterdir() if p.is_file()})

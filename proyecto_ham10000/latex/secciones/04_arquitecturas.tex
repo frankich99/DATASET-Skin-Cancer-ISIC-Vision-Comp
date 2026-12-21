@@ -17,25 +17,33 @@ MobileNetV3 combina búsqueda orientada al hardware, bloques invertidos con cuel
 
 La convolución separable divide el filtrado espacial por canal y la combinación puntual $1\times 1$. Esto reduce parámetros y operaciones respecto a una convolución convencional. Sin embargo, el acceso a memoria, el tamaño del lote y la implementación del operador influyen en la latencia real sobre GPU. El experimento debe medir tanto el desempeño diagnóstico como la velocidad real en la misma tarjeta gráfica.
 
+\subsection{ConvNeXt-Tiny: CNN moderna inspirada en Transformers}
+ConvNeXt moderniza las redes puramente convolucionales incorporando decisiones clave de diseño de Transformers jerárquicos: tallo \textit{patchify} ($4\times 4$ con paso 4), convoluciones \textit{depthwise} de kernel amplio $7\times 7$, bloques invertidos, normalización por capa (\textit{LayerNorm}) y activación \textit{GELU} \cite{liu2022convnext}. En la comparativa de Unidad~III sobre un subconjunto balanceado de HAM10000 \cite{mery2022}, ConvNeXt se ubicó en el segundo lugar global. Al reemplazar \texttt{classifier[-1]} de 768 a 7 salidas, la variante \texttt{convnext\_tiny} suma 27\,825\,511 parámetros.
+
+\subsection{ViT-B/16: atención global mediante Vision Transformer}
+Vision Transformer (ViT) prescinde de convoluciones espaciales en el codificador: divide la entrada $224\times 224$ en $14\times 14 = 196$ parches de $16\times 16$ píxeles, añade un token clasificable \texttt{[CLS]} y codificación posicional aprendida, y procesa la secuencia a través de 12 capas Transformer con auto-atención multi-cabeza (\textit{MHSA}) \cite{dosovitskiy2021}. Destacó en el primer lugar de la referencia de Unidad~III \cite{mery2022} y en la práctica de laboratorio previa del curso (donde se exploró preentrenamiento IN21K). Aquí se estandariza a \texttt{torchvision.models.vit\_b\_16} con pesos \texttt{IMAGENET1K\_V1} para garantizar equidad de corpus de preentrenamiento y normalización frente a las cuatro CNN; al adaptar \texttt{heads.head} de 768 a 7 salidas totaliza 85\,804\,039 parámetros.
+
 \input{tablas/modelos.tex}
 
 \begin{table}[htbp]\centering\footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\caption{Comparación estructural de bloques, dimensiones de representación y cabezas adaptadas.}
+\setlength{\tabcolsep}{4pt}
+\caption{Comparación estructural de bloques, normalización, dimensiones y cabezas adaptadas en las cinco arquitecturas.}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}lccc>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Modelo} & \textbf{Activación} & \textbf{Atención SE} & \makecell{\textbf{Dim.\ entrada}\\\textbf{cabeza}} & \textbf{Capa sustituida en \texttt{models.py}} \\ \midrule
-ResNet-18 & ReLU & No & 512 & \texttt{fc: Linear(512, 7)} \\
-EfficientNet-B0 & SiLU (Swish) & Sí & 1\,280 & \texttt{classifier[-1]: Linear(1280, 7)} \\
-MobileNetV3-Small & ReLU / h-swish & Sí & 1\,024 & \texttt{classifier[-1]: Linear(1024, 7)} \\
+\textbf{Modelo} & \textbf{Activación} & \textbf{Mecanismo} & \makecell{\textbf{Dim.\ entrada}\\\textbf{cabeza}} & \textbf{Capa sustituida en \texttt{models.py}} \\ \midrule
+ResNet-18 & ReLU & BN / Residual $3\times 3$ & 512 & \texttt{fc: Linear(512, 7)} \\
+EfficientNet-B0 & SiLU (Swish) & BN / MBConv + SE & 1\,280 & \texttt{classifier[-1]: Linear(1280, 7)} \\
+MobileNetV3-Small & ReLU / h-swish & BN / DW-Sep + SE & 1\,024 & \texttt{classifier[-1]: Linear(1024, 7)} \\
+ConvNeXt-Tiny & GELU & LN / DWConv $7\times 7$ & 768 & \texttt{classifier[-1]: Linear(768, 7)} \\
+ViT-B/16 & GELU & LN / 12 capas MHSA & 768 & \texttt{heads.head: Linear(768, 7)} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\figura{11_arquitecturas.png}{0.98}{Esquema estructural comparativo de las tres CNN adaptadas. Diagrama conceptual de etapas y dimensiones verificadas en \texttt{models.py}.}
+\figura{11_arquitecturas.png}{1.0}{Esquema estructural comparativo de las cinco arquitecturas adaptadas (4 CNN + ViT). Diagrama conceptual de etapas y dimensiones verificadas en \texttt{models.py}.}
 \FloatBarrier
 
 \subsection{Condiciones para una comparación justa}
-Los tres modelos utilizarán el mismo orden de clases, split, resolución, política de aumento, pérdida, criterio de selección y presupuesto máximo de épocas. Se registran las versiones de los pesos ImageNet, porque ``preentrenado'' no identifica por sí solo una receta. La normalización de canales se mantiene compatible con los pesos, mientras que la geometría común mediante relleno constituye una decisión experimental documentada.
+Las cinco arquitecturas utilizan exactamente el mismo orden de clases, \texttt{split.csv}, resolución $224\times 224$, política de aumento, pérdida ponderada, normalización ImageNet, pesos base \texttt{IMAGENET1K\_V1}, criterio de selección y presupuesto máximo de 20 épocas. Durante las dos primeras épocas de adaptación de cabeza, \texttt{congelar\_backbone} fija \texttt{BatchNorm} en \texttt{eval()} (ResNet-18, EfficientNet-B0 y MobileNetV3-Small), mientras \textit{LayerNorm} (ConvNeXt-Tiny y ViT-B/16) no acumula estadísticas móviles.
 
-El estudio compara arquitecturas bajo una receta común. No pretende demostrar el óptimo absoluto de cada una, que requeriría búsquedas equivalentes de hiperparámetros y mayor presupuesto. VGG, ResNet-50 o ViT-B/16 no se descartan por ser incorrectos, sino porque no son necesarios para responder la pregunta inicial con cuatro GiB de VRAM. YOLO y U-Net corresponden a otras anotaciones y objetivos; no se incorporan como clasificadores por simple disponibilidad de código.
+El estudio compara familias arquitectónicas bajo una receta común; no pretende demostrar el óptimo absoluto de cada una, que exigiría búsquedas extensivas de hiperparámetros (y, en el caso de ViT, preentrenamiento en corpus mayores como ImageNet-21k). YOLO (detección) y U-Net (segmentación) se excluyen deliberadamente porque requieren anotaciones de cajas o máscaras ausentes en HAM10000; los modelos generativos (f-AnoGAN, Stable Diffusion) tampoco corresponden a clasificación supervisada de siete categorías.

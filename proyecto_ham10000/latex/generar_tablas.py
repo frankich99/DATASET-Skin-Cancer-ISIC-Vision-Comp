@@ -103,6 +103,8 @@ def main():
         "resnet18": ("ResNet-18", "Bloques residuales $3\\times 3$", "147 MiB"),
         "efficientnet_b0": ("EfficientNet-B0", "MBConv + Squeeze-and-Excitation", "208 MiB"),
         "mobilenet_v3_small": ("MobileNetV3-Small", "Depthwise separable + SE + h-swish", "58 MiB"),
+        "convnext_tiny": ("ConvNeXt-Tiny", "DWConv $7\\times 7$ + LayerNorm + GELU", "554 MiB"),
+        "vit_b_16": ("ViT-B/16", "Parches $16\\times 16$ + MHSA (12 capas)", "1\\,661 MiB"),
     }
     rows = []
     for name in MODELOS:
@@ -112,13 +114,13 @@ def main():
         rows.append((f"\\textbf{{{label}}}", mech, "\\texttt{IMAGENET1K\\_V1}", count, vram))
     (out / "modelos.tex").write_text(
         tabla(
-            "Especificación técnica y parámetros exactos de las tres CNN adaptadas a siete clases (VRAM sintética con batch 2 a $224\\times 224$).",
+            "Especificación técnica y parámetros exactos de las cinco arquitecturas (4 CNN + ViT) adaptadas a siete clases (VRAM sintética con batch 2 a $224\\times 224$, FP32).",
             r"l>{\raggedright\arraybackslash}Xlrr",
             ["Arquitectura", "Mecanismo central", "Pesos base", "Parámetros", "VRAM sintética"],
             rows,
             width=r"\textwidth",
             size=r"\small",
-            sep="6pt",
+            sep="5pt",
         ),
         encoding="utf-8",
     )

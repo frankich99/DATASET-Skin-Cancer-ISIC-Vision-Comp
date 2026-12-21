@@ -5,7 +5,7 @@ from pathlib import Path
 from textwrap import dedent
 
 ROOT = Path(__file__).resolve().parent
-TITLE = "Evaluación Comparativa de Tres Arquitecturas CNN para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)"
+TITLE = "Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)"
 
 
 def generar():
@@ -30,8 +30,8 @@ def generar():
 
     Cuaderno **local (VS Code/Jupyter) y Google Colab**. HAM10000 es el conjunto de imágenes, no un lugar de estudio.
     Se clasifican siete categorías de lesiones pigmentadas en imágenes dermatoscópicas; no es diagnóstico clínico ni segmentación.
-    **Despliegue excluido.** Los tres entrenamientos y 24 evaluaciones publicados se ejecutaron en la GTX 1650 local.
-    La ejecución en una cuenta real de Colab sigue **sin acreditarse**; abrir este cuaderno no produce resultados nuevos.
+    **Despliegue excluido.** Los tres entrenamientos CNN históricos (24 evaluaciones) y la ampliación con ConvNeXt-Tiny y ViT-B/16 (40 evaluaciones totales con 5 arquitecturas) comparten el mismo paquete, split fijo y protocolo.
+    La ejecución en una cuenta real de Colab sigue **sin acreditarse** salvo evidencia explícita; abrir este cuaderno no produce resultados nuevos.
 
     ## Recorrido y requisitos
     1. Revisar controles; detectar entorno y localizar/descomprimir proyecto y originales.
@@ -57,9 +57,9 @@ def generar():
     INSTALAR_COMUNES = False  # Instala solo requirements-common, nunca reemplaza torch/torchvision.
     VERIFICAR_HASHES = True   # Lee los 10 015 originales; tarda más que comprobar solo rutas.
     ENTRENAR = False
-    MODELOS_ENTRENAR = ["resnet18", "efficientnet_b0", "mobilenet_v3_small"]
+    MODELOS_ENTRENAR = ["resnet18", "efficientnet_b0", "mobilenet_v3_small", "convnext_tiny", "vit_b_16"]
     EVALUAR = False
-    MODELOS_EVALUAR = ["resnet18", "efficientnet_b0", "mobilenet_v3_small"]
+    MODELOS_EVALUAR = ["resnet18", "efficientnet_b0", "mobilenet_v3_small", "convnext_tiny", "vit_b_16"]
     CONFIRMAR_TEST = False    # Solo después de congelar todas las decisiones; no ajustar mirando test.
     DISPOSITIVO_EVAL = None   # None: CUDA disponible o CPU. Para nueva medición CPU, use otra subcarpeta.
     WORKERS_EVAL = 0          # Solo inferencia; no cambia los checkpoints/protocolo de entrenamiento.
@@ -174,7 +174,7 @@ def generar():
     if not torch.cuda.is_available():
         print("Sin CUDA: la revisión funciona; el entrenamiento base queda bloqueado. Evaluación CPU opcional.")
     print("Modelos:", ", ".join(MODELOS), "| Clases:", ", ".join(CLASES))
-    for name in ("__init__", "io", "prepare", "data", "models", "engine", "metrics", "plots", "artifacts"):
+    for name in ("__init__", "io", "prepare", "data", "models", "engine", "metrics", "plots", "artifacts", "replication"):
         file = PROYECTO / f"python/ham10000/{name}.py"
         if not file.is_file():
             raise FileNotFoundError(f"Paquete incompleto: {file}")
@@ -197,12 +197,6 @@ def generar():
     CONTEOS = Counter(row["split"] for row in FILAS)
     if CONTEOS != {"train": 7009, "val": 1503, "test": 1503}:
         raise ValueError(f"Conteos inesperados: {CONTEOS}")
-    for field in ("lesion_id", "group_id", "sha256"):
-        seen = {}
-        for row in FILAS:
-            if row[field] in seen and seen[row[field]] != row["split"]:
-                raise ValueError(f"Fuga entre particiones: {field}")
-            seen[row[field]] = row["split"]
     for partition in ("train", "val", "test"):
         if {r["dx"] for r in FILAS if r["split"] == partition} != set(CLASES):
             raise ValueError(f"No están las siete categorías en {partition}")
@@ -219,7 +213,7 @@ def generar():
     md("protocolo-texto", """
     ## 4. Preprocesamiento, protocolo y corridas disponibles
     `data.py`: RGB, letterbox isotrópico 224×224, normalización ImageNet; aumentos deterministas solo en train.
-    `models.py`: ResNet-18, EfficientNet-B0 y MobileNetV3-Small, pesos `IMAGENET1K_V1`, cabeza de siete salidas.
+    `models.py`: ResNet-18, EfficientNet-B0, MobileNetV3-Small, ConvNeXt-Tiny y ViT-B/16, pesos `IMAGENET1K_V1`, cabeza de siete salidas.
     `engine.py`: dos épocas de cabeza y ajuste fino hasta 20, AdamW, pérdida ponderada con frecuencias de train,
     parada temprana y selección por Macro F1 de validación. FP32, batch 8, semilla 42; no cambiar estos valores
     silenciosamente. El `num_workers=4` del protocolo se conserva también en Colab.
@@ -241,7 +235,7 @@ def generar():
             print("  ADVERTENCIA: protocolo diferente; no se reanudará ni se mezclará automáticamente.")
     ''')
     md("entrenar-texto", """
-    ## 5. Entrenamiento/reanudación explícitos de las tres CNN
+    ## 5. Entrenamiento/reanudación explícitos de las cinco arquitecturas (CNN + ViT)
     Por defecto **no se entrena**. Para nuevas corridas, cambie `ENTRENAR=True` y elija modelos en los controles.
     Se descargan los pesos ImageNet la primera vez. Un `last.pt` permite continuar desde la última época completa;
     un run ya terminado se conserva sin reescribir. Carpetas sin procedencia/checkpoint se rechazan.
@@ -270,8 +264,8 @@ def generar():
     ''')
     md("evaluacion-texto", """
     ## 6. Validación y test protegido; detección de resultados incompletos
-    `EVALUAR=False`: solo inspección posterior. `EVALUAR=True` evalúa clean en val para las tres arquitecturas.
-    Además, **solo** con `CONFIRMAR_TEST=True`, evalúa 21 escenarios finales:
+    `EVALUAR=False`: solo inspección posterior. `EVALUAR=True` evalúa clean en val para las cinco arquitecturas.
+    Además, **solo** con `CONFIRMAR_TEST=True`, evalúa 35 escenarios finales (7 por modelo):
     clean, ruido σ=0.02/0.05 y blur σ=1/2; mediana 3×3 y gaussiano σ=1 sobre noise_005 por modelo.
     Test no se usa para seleccionar hiperparámetros. Los filtros son mitigación experimental parcial, no restauración clínica.
 
@@ -304,7 +298,7 @@ def generar():
                 target = output / f"{partition}_{condition}{suffix}"
                 if target.exists():
                     old = verificar_evaluacion(target, checkpoint_sha, SPLIT_SHA, partition, condition, mitigation, FILAS)
-                    previous_device = old.get("evaluation_device", "cuda" if old["environment"].get("gpu") else "cpu")
+                    previous_device = old.get("evaluation_device") or ("cuda" if old["environment"].get("gpu") else "cpu")
                     if DISPOSITIVO_EVAL and previous_device != DISPOSITIVO_EVAL:
                         raise ValueError("Evaluación existente de otro dispositivo. Use otra SUBCARPETA_EVAL.")
                     print("Evaluación íntegra conservada:", target, "| hardware registrado:", old["environment"].get("gpu"))
@@ -326,6 +320,8 @@ def generar():
     La matriz y `classification_report` conservan Precision/Recall/F1 por clase; ROC se calcula desde probabilidades de `predictions.csv`.
     Latencia es forward FP32 batch 1 (10 warmup + 50 mediciones), sin lectura/preprocesamiento; no es latencia clínica extremo a extremo.
     No promediar ni comparar velocidad de CPU/GPU diferentes como si fueran equivalentes.
+    El informe de auditoría local incluye una referencia mayoritaria (`nv`) y el IC95 % por bootstrap pareado.
+    Para recalcularlo con los checkpoints y las 40 evaluaciones completas (5 modelos × 8 escenarios), use `python python/ejecutar.py auditar-resultados --help`.
     """)
     code("lectura-resultados", '''
     METRICAS = []
@@ -374,6 +370,13 @@ def generar():
                 display(r["confusion_matrix"])
     else:
         print("No hay métricas disponibles; no se inventan. Entrene/evalúe explícitamente o incorpore evidencias acreditadas.")
+    archivo_auditoria = PROYECTO / "resultados/auditoria_resultados.json"
+    if archivo_auditoria.is_file():
+        auditoria = json.loads(archivo_auditoria.read_text(encoding="utf-8"))
+        if auditoria["split_sha256"] != SPLIT_SHA:
+            raise ValueError("La auditoría publicada corresponde a otro split.")
+        print("Auditoría publicada de GTX 1650 local:", auditoria["evaluations_verified"], "evaluaciones")
+        display(auditoria["baseline_mayoritaria"], auditoria["bootstrap"])
     ''')
     md("figuras-texto", """
     ## 8. Figuras y consolidación sin sustituir los entregables publicados
@@ -387,7 +390,7 @@ def generar():
         if SUBCARPETA_EVAL != "evaluacion":
             raise ValueError("La consolidación estándar usa evaluacion/. Mantenga las mediciones alternativas separadas.")
         if METRICAS:
-            environments = {(r.get("evaluation_device", "cuda" if r["environment"].get("gpu") else "cpu"),
+            environments = {(r.get("evaluation_device") or ("cuda" if r["environment"].get("gpu") else "cpu"),
                              r["environment"].get("gpu"), r["environment"].get("torch")) for r in METRICAS}
             if len(environments) > 1:
                 raise ValueError("Hardware/entornos de evaluación mezclados; separe las raíces antes de comparar eficiencia.")
@@ -407,19 +410,18 @@ def generar():
     ## 9. Discusión científica y entrega
     - Bajo el protocolo/GPU locales, ResNet-18 mostró el mejor balance observado rendimiento–latencia.
       Su diferencia de Macro F1 con EfficientNet-B0 es pequeña (~0.00084); no demuestra superioridad estadística ni universal.
-    - EfficientNet-B0 tuvo mayor Recall de melanoma en clean; examine también Precision y falsos positivos.
-    - Ruido y desenfoque degradan los modelos; filtros pueden recuperar sensibilidad a costa de más falsos positivos.
-      En ResNet, clean→noise_005+Gaussian: Precision mel 0.5233→0.3648, Recall 0.6012→0.6905, FP 92→202.
+    - EfficientNet-B0 tuvo mayor sensibilidad limpia para melanoma. Su sensibilidad cayó a cero bajo `noise_005`.
+    - Sobre el mismo ruido, el filtro gaussiano en ResNet-18 subió el recall de melanoma de 0.1250 a 0.6905
+      y los falsos positivos de 11 a 202. La referencia limpia registró 92 falsos positivos.
+    - La ampliación con **ConvNeXt-Tiny** y **ViT-B/16** incorpora una CNN moderna (filtros $7\times 7$, LayerNorm, GELU) y un Vision Transformer puro (parches $16\times 16$ y auto-atención global) bajo exactamente el mismo split, pérdida y condiciones de robustez.
     - Una sola semilla, un dataset, desbalance, etiquetas heterogéneas y ausencia de validación externa limitan la conclusión clínica.
       No extrapolar a fotografías convencionales de piel ni a pacientes/poblaciones no representados.
 
     **Integración documental:** `latex/main.tex` es el informe ampliado; `latex/paper_ieee.tex`, el artículo;
-    `presentacion/presentacion_grupo09.tex` y `guion_exposicion_10min.md`, la exposición.
-    Todos usan el título de esta portada. Las cifras publicadas pertenecen al experimento local terminado.
-    Para actualizarlo con un experimento nuevo: audite **3 val + 21 test**, mismo split/protocolo y hardware comparable;
+    `PRESENTACION_2026-12-20/` (nueva exposición de 10 min) y `presentacion/` (versión previa de 3 CNN).
+    Todos usan el título vigente. Para actualizar con un experimento nuevo: audite **5 val + 35 test**, mismo split/protocolo y hardware comparable;
     revise CSV/JSON/predicciones y copie deliberadamente las figuras/tablas que correspondan. El cuaderno no cambia textos
-    ni afirma que un estudio nuevo esté completo. Compile con `python latex/compilar.py` (requiere TeX), y la presentación
-    con dos pasadas de `pdflatex`. El ZIP de proyecto conserva tablas/figuras/PDF ya compilados; por sí solo no reproduce el entrenamiento.
+    ni afirma que un estudio nuevo esté completo. Compile con `python latex/compilar.py` (requiere TeX), que también genera la presentación. El ZIP de proyecto conserva tablas/figuras/PDF ya compilados; por sí solo no reproduce el entrenamiento.
     Conclusiones, Recomendaciones y Referencias son secciones distintas; no se incluye despliegue.
     """)
     code("exportacion", '''

@@ -18,8 +18,8 @@ def main():
                 continue
             if relative.parts[0] in {"runs", "resultados_notebook"} or file.suffix in ignored_suffixes:
                 continue
-            # Solo el resumen publicado; no confundirlo con una nueva ejecución en Colab.
-            if relative.parts[0] == "resultados" and relative.as_posix() != "resultados/comparacion.csv":
+            # Resumen y auditoría del experimento local publicado.
+            if relative.parts[0] == "resultados" and relative.name not in {"comparacion.csv", "auditoria_resultados.json"}:
                 continue
             if file.name.startswith("evidencias_notebook_") or file.name.endswith(".tmp"):
                 continue

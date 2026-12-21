@@ -8,18 +8,18 @@
 \textbf{Requerimiento} & \textbf{Artefacto verificable} & \textbf{Estado} \\ \midrule\endfirsthead
 \toprule
 \textbf{Requerimiento} & \textbf{Artefacto verificable} & \textbf{Estado} \\ \midrule\endhead
-Tres arquitecturas CNN & Módulo \texttt{models.py} y \texttt{configs/base.json} (\texttt{num\_workers=4}) & Completado \\
+Cinco arquitecturas (4 CNN + ViT) & Módulo \texttt{models.py} y \texttt{configs/base.json} (pesos \texttt{IMAGENET1K\_V1}, \texttt{num\_workers=4}) & Completado \\
 Ingesta y auditoría & \texttt{auditoria.json}, SHA-256 y barrido $\mathrm{RMSE}$ (comprobación puntual de sesión; limitación perceptual vigente) & Ejecutado \\
 Partición sin fuga & \texttt{split.csv} (\texttt{583779fb...}) y carpetas \texttt{train/val/test} & Ejecutado \\
 Preprocesamiento & \texttt{data.py}, \texttt{estadisticas.json} y mosaicos & Ejecutado \\
-Piloto y pruebas unitarias & Comprobación puntual de sesión (\texttt{num\_workers=0/4}) sin reporte independiente; 22/22 pruebas del pipeline/cuaderno + 4 de descarga & Ejecutado \\
-Entrenamiento comparativo & 3 corridas completas (\texttt{best.pt}/\texttt{last.pt}, \texttt{history.csv}, \texttt{curvas\_*.png}) & Completado \\
-Evaluación multimétrica & 3 \texttt{val} + 3 \texttt{test\_clean}, \texttt{comparacion.csv}, matrices, curvas ROC (\texttt{roc\_*.png}, \texttt{roc\_comparativa\_test\_clean.png}) y \texttt{comparacion\_metricas.png} & Ejecutado \\
-Robustez al ruido & 18 corridas perturbadas en \texttt{test} (4 perturbaciones base + \texttt{median\_3}/\texttt{gaussian\_1} por modelo) y \texttt{comparacion\_robustez.png} & Ejecutado \\
-Eficiencia GPU & Latencia \texttt{forward()} \texttt{batch=1} (mediana/P95), VRAM pico y s/época en GTX~1650 & Ejecutado \\
-Artículo científico IEEE & \texttt{latex/paper\_ieee.pdf} (8 págs.\ \texttt{IEEEtran}) & Completado \\
-Informe ampliado & \texttt{latex/main.pdf} (resultados reales, Precision por clase y discusión integrados) & Completado \\
-Exposición 10 min & Diapositivas en carpeta \texttt{presentacion/} & Completado \\
+Piloto y pruebas unitarias & Comprobación puntual de sesión (\texttt{num\_workers=0/4}); \textbf{25/25} pruebas automáticas (13 pipeline + 2 integración + 10 runtime) + 4/4 descarga & Ejecutado \\
+Entrenamiento comparativo & 5 corridas completas (\texttt{best.pt}/\texttt{last.pt}, \texttt{history.csv}, \texttt{run.json}, 5 \texttt{curvas\_*.png}) & Completado \\
+Evaluación multimétrica & 5 \texttt{val} + 5 \texttt{test\_clean}, \texttt{comparacion.csv}, 5 matrices de confusión, 5 ROC individuales, \texttt{roc\_comparativa\_test\_clean.png} y \texttt{comparacion\_metricas.png} & Ejecutado \\
+Robustez al ruido & 30 corridas perturbadas/mitigadas en \texttt{test} (4 perturbaciones base + \texttt{median\_3}/\texttt{gaussian\_1} por modelo) y \texttt{comparacion\_robustez.png} & Ejecutado \\
+Eficiencia GPU & Latencia \texttt{forward()} \texttt{batch=1} (mediana/P95 y rango entre corridas), VRAM pico, tiempo bruto y mediana activa \texttt{ft} en GTX~1650 & Ejecutado \\
+Artículo científico IEEE & \texttt{latex/paper\_ieee.pdf} (\texttt{IEEEtran}, doble columna) & Actualizado (5 modelos) \\
+Informe ampliado & \texttt{latex/main.pdf} (5 modelos, 40 evaluaciones, bootstrap pareado, tablas divididas y 18 figuras de resultados) & Actualizado (5 modelos) \\
+Exposición 10 min & Diapositivas en \texttt{presentacion/} y \texttt{PRESENTACION\_2026-12-20/} & Actualizado \\
 Cuaderno integrado & Mismo título, paquete y split; ejecución local de inspección, rama Colab simulada; nube real no acreditada & Verificado localmente \\
 Despliegue funcional & Excluido del alcance por indicación docente & Excluido (no requerido) \\
 \bottomrule
@@ -28,7 +28,7 @@ Despliegue funcional & Excluido del alcance por indicación docente & Excluido (
 
 \subsection{Listas de comprobación y glosario}
 {\small\setlength{\parskip}{3pt}
-Lista de comprobación verificada: intérprete \texttt{.venv}, GPU GTX~1650 (driver 621.01, PyTorch \texttt{2.11.0+cu128}), piloto puntual de equivalencia bit-exacta de workers 4 frente a 0 (sin reporte independiente), manifiesto fijo y esquema/sintaxis del notebook. La revisión del cuaderno ejecutó sus 11 celdas de código localmente, verificó los hashes de 10\,015 originales y conservó sin cambios 61 artefactos experimentales; probó además la rama Colab mediante simulación, no una cuenta externa. Antes del test experimental se congelaron los tres checkpoints seleccionados en \texttt{val} y las cinco condiciones más mitigaciones (21 evaluaciones test). No se relanzaron entrenamientos HAM10000 al revisar el notebook.
+Lista de comprobación verificada: intérprete \texttt{.venv}, GPU GTX~1650 (driver 621.01, PyTorch \texttt{2.11.0+cu128}), piloto puntual de equivalencia bit-exacta de workers 4 frente a 0 (sin reporte independiente), manifiesto fijo y esquema/sintaxis del notebook. Las \textbf{25/25 pruebas automáticas} (13 de pipeline, 2 de integración y 10 de runtime) más las \textbf{4/4 pruebas de descarga} verifican los contratos del código sin modificar los artefactos congelados. La revisión del cuaderno ejecutó sus 11 celdas de código localmente, verificó los hashes de 10\,015 originales y probó la rama Colab mediante simulación (no una cuenta externa). Para la comparación final se congelaron los \textbf{cinco checkpoints} seleccionados en \texttt{val} y se completaron las \textbf{40 evaluaciones} (5 \texttt{val} + 35 \texttt{test}: 5 limpias, 20 perturbadas base y 10 mitigadas).
 
 \begin{description}[leftmargin=1.4em,itemsep=1pt,topsep=3pt]
 \item[Split:] asignación de muestras a \texttt{train}, \texttt{val} y \texttt{test} agrupada por \texttt{lesion\_id} y SHA-256.
@@ -36,8 +36,9 @@ Lista de comprobación verificada: intérprete \texttt{.venv}, GPU GTX~1650 (dri
 \item[Leakage:] filtración de información correlacionada entre entrenamiento y evaluación.
 \item[Transfer learning:] adaptación de pesos preentrenados ImageNet mediante congelamiento inicial de extractor y ajuste fino diferencial.
 \item[VRAM:] memoria gráfica dedicada de la GPU (4~GiB en GTX 1650), distinta de la RAM del sistema.
+\item[Mediana activa \texttt{ft}:] mediana de duración por época de ajuste fino ($\text{época}\ge 3$) excluyendo interrupciones por suspensión del sistema operativo en Windows.
 \end{description}
 
 \subsection{Responsabilidad académica del Grupo N.\ 9}
-Los integrantes consignados (Choquenaira Quispe, Noe Franklin -- 133962; Porroa Sivana, Yeni Ruth -- 120893; Colque Galindo, Jean Franco -- 193109) asumen la revisión conjunta de método, código, tablas comparativas, resultados experimentales reales y conclusiones tras completar íntegramente el protocolo experimental.
+Los integrantes consignados (Choquenaira Quispe, Noe Franklin -- 133962; Porroa Sivana, Yeni Ruth -- 120893; Colque Galindo, Jean Franco -- 193109) asumen la revisión conjunta de método, código, tablas comparativas, resultados experimentales reales y conclusiones tras completar íntegramente el protocolo experimental sobre las cinco arquitecturas.
 }

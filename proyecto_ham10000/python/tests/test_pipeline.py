@@ -12,13 +12,37 @@ import torch
 from ham10000 import CLASES
 from ham10000.data import HAMDataset, letterbox, perturbar
 from ham10000.engine import entorno, guardar_checkpoint, restore_rng, rng_state, semilla
-from ham10000.io import guardar_csv, guardar_json, leer_csv
+from ham10000.io import cargar_split, guardar_csv, guardar_json, leer_csv
 from ham10000.metrics import calcular
 from ham10000.plots import _calcular_roc_predicciones, comparar
 from ham10000.prepare import asignar_splits, exportar_carpetas
+from ham10000.replication import bootstrap_pareado
 
 
 class PipelineTests(unittest.TestCase):
+    def test_split_rechaza_lesion_compartida_aunque_el_grupo_difiera(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = []
+            for split in ("train", "test"):
+                file = root / f"{split}.jpg"
+                file.touch()
+                rows.append(dict(image_id=split, lesion_id="L", group_id=split,
+                                 dx="nv", split=split, relative_path=file.name))
+            guardar_csv(root / "split.csv", rows)
+            with self.assertRaisesRegex(ValueError, "lesion_id"):
+                cargar_split(root / "split.csv", root)
+
+    def test_bootstrap_pareado_conserva_grupos_y_orden_independiente(self):
+        left = [dict(image_id=str(i), group_id=str(i // 2), truth=c, prediction=c)
+                for i, c in enumerate(CLASES)]
+        result = bootstrap_pareado(left, reversed(left), replicas=32)
+        self.assertEqual(result["groups"], 4)
+        self.assertEqual(result["ci95_percentile"], [0, 0])
+        mismatched = [dict(left[0], group_id="otro"), *left[1:]]
+        with self.assertRaisesRegex(ValueError, "Grupo"):
+            bootstrap_pareado(left, mismatched, replicas=32)
+
     def test_split_reproducible_y_sin_fuga(self):
         rows = [dict(image_id=f"{c}_{j}_{k}", lesion_id=f"{c}_{j}", group_id=f"{c}_{j}", dx=c)
                 for c in CLASES for j in range(50) for k in range(1 + (j % 2))]
@@ -120,12 +144,13 @@ class PipelineTests(unittest.TestCase):
             split_sha256=split_sha,
             checkpoint_sha256="chk_sha_sintetico",
             environment={"gpu": "SyntheticGPU" if peak_vram is not None else None},
-            latency_median_ms=4.5 if model == "resnet18" else 6.2,
-            latency_p95_ms=5.8 if model == "resnet18" else 7.9,
+            latency_median_ms={"resnet18": 4.5, "efficientnet_b0": 6.2, "convnext_tiny": 9.1, "vit_b_16": 14.3}.get(model, 5.5),
+            latency_p95_ms={"resnet18": 5.8, "efficientnet_b0": 7.9, "convnext_tiny": 11.4, "vit_b_16": 16.8}.get(model, 6.9),
             latency_protocol="sintético",
             training_seconds=18.0,
             peak_training_allocated_mib=peak_vram,
-            parameters=11180103 if model == "resnet18" else 4016515,
+            parameters={"resnet18": 11180103, "efficientnet_b0": 4016515, "mobilenet_v3_small": 1525031,
+                        "convnext_tiny": 27825511, "vit_b_16": 85804039}.get(model, 1000000),
         )
         if mitigation is not None:
             result["mitigation"] = mitigation
@@ -318,6 +343,28 @@ class PipelineTests(unittest.TestCase):
             roc_noisy = _calcular_roc_predicciones(eval_noisy / "predictions.csv")
             metrics_noisy = calcular(y_perfect, probs_noisy)
             self.assertAlmostEqual(roc_noisy["macro_auc"], metrics_noisy["macro_auc_ovr"], places=12)
+
+    def test_modelos_cnn_y_vit_cabeza_y_congelado(self):
+        import torch
+        from ham10000 import MODELOS
+        from ham10000.models import cabeza, congelar_backbone, construir
+
+        self.assertEqual(len(MODELOS), 5)
+        self.assertIn("convnext_tiny", MODELOS)
+        self.assertIn("vit_b_16", MODELOS)
+        x = torch.zeros(1, 3, 224, 224)
+        for name in ("convnext_tiny", "vit_b_16"):
+            model, w = construir(name, pretrained=False)
+            self.assertEqual(w, "sin_preentrenamiento")
+            with torch.inference_mode():
+                out = model(x)
+            self.assertEqual(tuple(out.shape), (1, len(CLASES)))
+            congelar_backbone(model, name, True)
+            head_ids = {id(p) for p in cabeza(model, name).parameters()}
+            self.assertTrue(all(p.requires_grad for p in cabeza(model, name).parameters()))
+            self.assertTrue(all(not p.requires_grad for p in model.parameters() if id(p) not in head_ids))
+            congelar_backbone(model, name, False)
+            self.assertTrue(all(p.requires_grad for p in model.parameters()))
 
 
 if __name__ == "__main__":

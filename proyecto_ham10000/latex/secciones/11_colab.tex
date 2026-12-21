@@ -1,7 +1,7 @@
 \FloatBarrier\section{Cuaderno integrado local y Google Colab}
 
 \subsection{Identidad del estudio y código compartido}
-El cuaderno \texttt{HAM10000\_Grupo09.ipynb} adopta el mismo título que este informe: \textit{Evaluación Comparativa de Tres Arquitecturas CNN para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)}. HAM10000 identifica el conjunto de imágenes, no una ubicación del estudio ni una herramienta clínica. Se conserva el alcance académico, sin despliegue.
+El cuaderno \texttt{HAM10000\_Grupo09.ipynb} adopta el mismo título que este informe: \textit{Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)}. HAM10000 identifica el conjunto de imágenes, no una ubicación del estudio ni una herramienta clínica. Se conserva el alcance académico, sin despliegue.
 
 El notebook integra el flujo completo mediante el paquete común \texttt{python/ham10000}, la CLI \texttt{ejecutar.py}, \texttt{configs/base.json} y el manifiesto fijo. No mantiene otra implementación del entrenamiento. Sus 22 celdas cubren controles, inicialización, dependencias, inventario del código, integridad de datos, protocolo, corridas existentes, entrenamiento/reanudación, evaluación, métricas, figuras, discusión, exportación y diagnóstico. \texttt{generar\_notebook.py} permite mantener su fuente revisable; las utilidades de \texttt{runtime.py} se integran en el propio cuaderno.
 
@@ -35,7 +35,7 @@ Evidencia acreditada & Entrenamientos reales y cuaderno en inspección & Rama si
 \end{table}
 
 \subsection{Evaluación, resultados e integración documental}
-Con evaluación activada se ejecuta primero \texttt{val\_clean}; solo tras confirmar explícitamente el protocolo se realizan las 21 evaluaciones finales de test (cinco condiciones y dos mitigaciones por CNN). Antes de reutilizar una carpeta, \texttt{artifacts.py} comprueba ambos archivos, procedencia, todas las muestras, etiquetas y probabilidades. Una carpeta incompleta detiene el flujo; no se omite silenciosamente. Las salidas nuevas se publican desde un directorio temporal al completar CSV y JSON. \texttt{-{}-device cpu} y \texttt{-{}-num-workers 0} permiten evaluar un checkpoint CUDA sin editarlo; las mediciones CPU se conservan separadas.
+Con evaluación activada se ejecuta primero \texttt{val\_clean}; solo tras confirmar explícitamente el protocolo se realizan las 35 evaluaciones finales de test (cinco condiciones y dos mitigaciones por cada una de las cinco arquitecturas). Antes de reutilizar una carpeta, \texttt{artifacts.py} comprueba ambos archivos, procedencia, todas las muestras, etiquetas y probabilidades. Una carpeta incompleta detiene el flujo; no se omite silenciosamente. Las salidas nuevas se publican desde un directorio temporal al completar CSV y JSON. \texttt{-{}-device cpu} y \texttt{-{}-num-workers 0} permiten evaluar un checkpoint CUDA sin editarlo; las mediciones CPU se conservan separadas.
 
 El cuaderno distingue métricas verificadas en los runs de la tabla de referencia local y no fabrica resultados. Expone Macro Precision/F1, exactitud balanceada, Recall de melanoma, AUC, reportes por clase, matrices, robustez, mitigación y eficiencia. Las figuras opcionales se generan a color y 300 DPI en \texttt{resultados\_notebook/}, sin sustituir cifras ni gráficos publicados. La consolidación permite seleccionar subcarpeta y rechaza duplicados o entornos de inferencia mezclados; tiempo y VRAM de entrenamiento requieren revisar además las sesiones registradas.
 

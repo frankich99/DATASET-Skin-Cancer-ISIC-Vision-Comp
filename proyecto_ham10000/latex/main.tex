@@ -39,7 +39,7 @@
   hidelinks,
   colorlinks=false,
   pdfauthor={Grupo 9 - UNSAAC},
-  pdftitle={Evaluación Comparativa de Tres Arquitecturas CNN para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)}
+  pdftitle={Evaluación Comparativa de Cinco Arquitecturas (CNN y ViT) para Clasificación de Lesiones Cutáneas Pigmentadas mediante Dermatoscopia (HAM10000)}
 }
 
 % =========================================================================
@@ -148,8 +148,8 @@
 }
 \newcommand{\estado}{%
 \begin{tcolorbox}[notaBox,title={Estado verificado de la investigación}]
-\textbf{Completado y comprobado:} auditoría integral de 10\,015 imágenes (7\,470 lesiones), partición fija sin fuga entre lesiones ni duplicados (\texttt{split\_sha256: 583779fb...}), exportación \texttt{train/val/test}, entorno GPU GTX~1650 (PyTorch 2.11.0+cu128, FP32, \texttt{batch=8}, \texttt{num\_workers=4}, semilla 42), \textbf{3 entrenamientos completos}, \textbf{3 validaciones} y \textbf{21 pruebas en \texttt{test}} (5 condiciones más 2 mitigaciones por CNN), consolidación comparativa y artículo IEEE. La revisión incluye \textbf{22/22 pruebas automáticas} del pipeline/cuaderno (más 4 de descarga), cuaderno integrado local/Colab ejecutado localmente en modo de inspección y rama de nube simulada, \textbf{sin ejecución real acreditada en Colab}.\\[4pt]
-\textbf{Síntesis académica:} Bajo este protocolo y hardware (GTX~1650, FP32, semilla 42), \textbf{ResNet-18} ofrece el mejor compromiso observado desempeño--latencia (\textbf{Macro F1 = 0.6786}, Macro Prec.\ = 0.6591, \textit{Balanced Accuracy} = 0.7174, $\mathrm{AUC}_{\mathrm{OVR}}=0.9596$, latencia mediana \texttt{forward()} de \textbf{7.22~ms}, 434.2~MiB VRAM). Su diferencia de 0.00084 en Macro~F1 frente a EfficientNet-B0 (0.6778, Macro Prec.\ = 0.6741, mayor sensibilidad limpia en melanoma con 0.6607 pero 24.60~ms y mayor caída bajo ruido) no demuestra superioridad estadística ni equivalencia (bootstrap pareado por 1\,118 \texttt{group\_id}: IC95\% $[-0.0429, +0.0464]$). MobileNetV3-Small minimiza VRAM (211.8~MiB) con menor Macro~F1 (0.5700). Este informe es estrictamente académico y \textbf{no constituye diagnóstico clínico}.
+\textbf{Completado y comprobado:} auditoría integral de 10\,015 imágenes (7\,470 lesiones), partición fija sin fuga entre lesiones ni duplicados (\texttt{split\_sha256:}\ \texttt{583779fb...}), exportación \texttt{train}/\texttt{val}/\texttt{test}, entorno GPU GTX~1650 (PyTorch 2.11.0+cu128, FP32, \texttt{batch=8}, \texttt{num\_workers=4}, semilla 42), \textbf{5 entrenamientos completos}, \textbf{5 validaciones} y \textbf{35 pruebas en \texttt{test}} (5 condiciones más 2 mitigaciones por arquitectura; \textbf{40 evaluaciones} en total), consolidación comparativa y artículo IEEE. La revisión incluye \textbf{25/25 pruebas automáticas} del pipeline/cuaderno (más 4 de descarga), cuaderno integrado local/Colab ejecutado localmente en modo de inspección y rama de nube simulada, \textbf{sin ejecución real acreditada en Colab}.\\[4pt]
+\textbf{Síntesis académica (5 modelos):} Bajo este protocolo y hardware (GTX~1650, FP32, semilla 42; referencia mayoritaria \texttt{nv}: Acc.\ 0.6687, Macro~F1 0.1145), \textbf{ViT-B/16} alcanza el mayor Macro~F1 puntual en \texttt{test} limpio (\textbf{0.7758}, Acc.\ \textbf{0.8483}, Macro~Prec.\ \textbf{0.7930}, Bal.\ Acc.\ 0.7658, $\mathrm{AUC}_{\mathrm{OVR}}=0.9658$, 28.00~ms, 2\,042.2~MiB VRAM) y lidera en robustez ante ruido (\textbf{0.6400} en \texttt{noise\_005}), aunque con perfil conservador en melanoma (Prec.\ \textbf{0.7193}, Recall 0.4881). \textbf{ConvNeXt-Tiny} obtiene el segundo Macro~F1 (\textbf{0.7609}, Acc.\ 0.8224, \textbf{Bal.\ Acc.\ 0.7699}, $\mathrm{AUC}_{\mathrm{OVR}}=\mathbf{0.9717}$, \textbf{Recall \texttt{mel} 0.6726}, $\mathrm{AUC}_{\mathrm{mel}}=\mathbf{0.9220}$, 17.76~ms, 1\,250.8~MiB). En bootstrap pareado (10\,000 réplicas, semilla 42, 1\,118 \texttt{group\_id}), no hay superioridad estadística entre ViT-B/16 y ConvNeXt-Tiny ($\Delta=+0.0149$, IC95\% $[-0.0317,+0.0639]$), pero ambos superan significativamente a \textbf{ResNet-18} (0.6786, 7.22~ms, 434.2~MiB; IC95\% $[+0.0470,+0.1507]$ y $[+0.0340,+0.1328]$). ResNet-18 conserva la menor latencia \texttt{forward()} y empata estadísticamente con \textbf{EfficientNet-B0} (0.6778, $\Delta=+0.00084$, IC95\% $[-0.0426,+0.0445]$, 24.60~ms, 805.7~MiB; colapsa a 0.1201 en \texttt{noise\_005}). \textbf{MobileNetV3-Small} minimiza VRAM (211.8~MiB) con menor Macro~F1 (0.5700, 22.40~ms). Este informe es estrictamente académico y \textbf{no constituye diagnóstico clínico}.
 \end{tcolorbox}}
 
 \begin{document}
@@ -172,12 +172,12 @@
 \includegraphics[height=4.2cm]{escudo.png}\par
 \vspace{0.35cm}
 
-{\footnotesize\bfseries\color{black!70} INFORME DE INVESTIGACIÓN CIENTÍFICA $\cdot$ REDES NEURONALES CONVOLUCIONALES (CNN)\par}
+{\footnotesize\bfseries\color{black!70} INFORME DE INVESTIGACIÓN CIENTÍFICA $\cdot$ REDES CONVOLUCIONALES (CNN) Y VISION TRANSFORMER (ViT)\par}
 \vspace{0.16cm}
 
 \begin{tcolorbox}[enhanced,colback=black!4,colframe=black,arc=3pt,boxrule=1pt,top=7pt,bottom=7pt,left=10pt,right=10pt]
 \centering
-{\Large\bfseries\color{black} EVALUACIÓN COMPARATIVA DE TRES ARQUITECTURAS CNN PARA CLASIFICACIÓN DE LESIONES CUTÁNEAS PIGMENTADAS MEDIANTE DERMATOSCOPIA (HAM10000)\par}
+{\Large\bfseries\color{black} EVALUACIÓN COMPARATIVA DE CINCO ARQUITECTURAS (CNN Y ViT) PARA CLASIFICACIÓN DE LESIONES CUTÁNEAS PIGMENTADAS MEDIANTE DERMATOSCOPIA (HAM10000)\par}
 \vspace{0.16cm}
 {\small\color{black!75} Evaluación Multimétrica, Robustez ante Perturbaciones de Imagen y Eficiencia Computacional en GPU\par}
 \end{tcolorbox}
@@ -198,7 +198,7 @@
 \midrule
 \multicolumn{2}{l}{\textbf{Ficha Técnica de la Investigación}} \\ \midrule
 \textbf{Dataset y modalidad:} & HAM10000 (10\,015 imágenes dermatoscópicas, 7 categorías diagnósticas) \\
-\textbf{Arquitecturas evaluadas:} & ResNet-18, EfficientNet-B0 y MobileNetV3-Small (\texttt{IMAGENET1K\_V1}) \\
+\textbf{Arquitecturas evaluadas:} & ResNet-18, EfficientNet-B0, MobileNetV3-Small, ConvNeXt-Tiny y ViT-B/16 (\texttt{IMAGENET1K\_V1}) \\
 \textbf{Protocolo y partición:} & Partición fija por lesión y SHA-256 (\texttt{StratifiedGroupKFold}, $K=20$, 0 fugas) \\
 \bottomrule
 \end{tabularx}
@@ -218,16 +218,16 @@
 \section*{Resumen Ejecutivo y Alcance del Informe}
 \addcontentsline{toc}{section}{Resumen Ejecutivo y Alcance del Informe}
 
-Se formula e implementa un protocolo experimental reproducible para comparar tres arquitecturas convolucionales compactas---\textbf{ResNet-18}, \textbf{EfficientNet-B0} y \textbf{MobileNetV3-Small}---mediante transferencia de aprendizaje en la clasificación multiclase de siete categorías dermatoscópicas del conjunto \textbf{HAM10000}. La comparación estudia el equilibrio entre desempeño por clase (priorizando Macro F1 y sensibilidad de melanoma), estabilidad frente a perturbaciones predefinidas y eficiencia computacional en GPU de recursos limitados (NVIDIA GTX 1650 de 4~GiB) junto a respaldo portátil en Google Colab.
+Se formula e implementa un protocolo experimental reproducible para comparar cinco arquitecturas de visión profunda---\textbf{ResNet-18}, \textbf{EfficientNet-B0}, \textbf{MobileNetV3-Small}, \textbf{ConvNeXt-Tiny} (cuatro CNN de generaciones y normalizaciones distintas) y \textbf{ViT-B/16} (un Vision Transformer)---mediante transferencia de aprendizaje en la clasificación multiclase de siete categorías dermatoscópicas del conjunto \textbf{HAM10000}. La comparación estudia el equilibrio entre desempeño por clase (priorizando Macro~F1, intercambio precisión--sensibilidad en melanoma e inferencia estadística por bootstrap pareado), estabilidad frente a perturbaciones predefinidas y eficiencia computacional en GPU de recursos limitados (NVIDIA GTX~1650 de 4~GiB), junto a respaldo portátil en Google Colab.
 
 La auditoría local verifica 10\,015 registros e imágenes correspondientes a 7\,470 lesiones únicas. Se identifican dos pares con huella SHA-256 idéntica y, en comprobación puntual de sesión sin reporte independiente persistido, se descartaron casi-duplicados directos entre lesiones distintas ($\mathrm{RMSE}<4.5$ en miniaturas $16\times 12$). Mediante \texttt{StratifiedGroupKFold} ($K=20$) se obtiene una partición fija libre de fuga con 7\,009 imágenes en \texttt{train}, 1\,503 en \texttt{val} y 1\,503 en \texttt{test}, exportada también por carpetas de clase junto a \texttt{estadisticas.json} y \texttt{dataset\_procesado.csv}.
 
 \estado
 
-\noindent\textbf{Palabras clave:} HAM10000, CNN, ResNet-18, EfficientNet-B0, MobileNetV3-Small, transferencia de aprendizaje, partición por lesión, reproducibilidad.
+\noindent\textbf{Palabras clave:} HAM10000, CNN, Vision Transformer, ResNet-18, EfficientNet-B0, MobileNetV3-Small, ConvNeXt-Tiny, ViT-B/16, transferencia de aprendizaje, partición por lesión, robustez, reproducibilidad.
 
 \subsection*{Estructura del Informe y Correspondencia con el Artículo IEEE}
-Para satisfacer simultáneamente el artículo IEEE exigido y la documentación técnica ampliada del curso, el proyecto mantiene dos documentos sincronizados: \textbf{\texttt{paper\_ieee.pdf}} (8 páginas en doble columna \texttt{IEEEtran}) y \textbf{\texttt{main.pdf}} (este informe ampliado). La Tabla siguiente resume la organización de capítulos de este documento:
+Para satisfacer simultáneamente el artículo IEEE exigido y la documentación técnica ampliada del curso, el proyecto mantiene dos documentos sincronizados: \textbf{\texttt{paper\_ieee.pdf}} (versión compacta en doble columna \texttt{IEEEtran}) y \textbf{\texttt{main.pdf}} (este informe ampliado). La Tabla siguiente resume la organización de capítulos de este documento:
 
 \begin{center}
 \small
@@ -235,7 +235,7 @@ Para satisfacer simultáneamente el artículo IEEE exigido y la documentación t
 \toprule
 \textbf{Bloque} & \textbf{Secciones incluidas} & \textbf{Propósito principal} \\ \midrule
 I. Marco y Datos & Secciones 1, 2 y 3 & Formulación del problema, trabajos relacionados y análisis descriptivo de HAM10000. \\
-II. Diseño y Auditoría & Secciones 4, 5, 6 y 7 & Fundamentos CNN, arquitecturas, control de fugas (\texttt{split.csv}) y preprocesamiento. \\
+II. Diseño y Auditoría & Secciones 4, 5, 6 y 7 & Fundamentos CNN/ViT, cinco arquitecturas, control de fugas (\texttt{split.csv}) y preprocesamiento. \\
 III. Protocolo GPU & Secciones 8, 9, 10, 11 y 12 & Entorno CUDA, entrenamiento reanudable, métricas, robustez y respaldo en Google Colab. \\
 IV. Resultados y Cierre & Secciones 13, 14, 15 y 16 & 13: Resultados verificados; 14: Discusión y limitaciones; 15: Conclusiones; 16: Recomendaciones y trabajo futuro. \\
 V. Referencias y Anexos & Referencias bibliográficas y Apéndices A--B & Referencias bibliográficas en hoja aparte; Apéndice A (reproducción y contratos) y Apéndice B (trazabilidad y glosario). \\

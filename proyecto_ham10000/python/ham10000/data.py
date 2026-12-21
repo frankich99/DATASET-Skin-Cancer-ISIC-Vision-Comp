@@ -16,6 +16,7 @@ MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 CONDITIONS = ("clean", "noise_002", "noise_005", "blur_1", "blur_2")
 MITIGATIONS = ("none", "median_3", "gaussian_1")
+NOISE_SEED = 42
 
 
 def letterbox(image, size=224):
@@ -80,7 +81,8 @@ class HAMDataset(Dataset):
                                  fillcolor=tuple(round(x * 255) for x in MEAN))
             image = ImageEnhance.Brightness(image).enhance(uniform(0.9, 1.1))
             image = ImageEnhance.Contrast(image).enhance(uniform(0.9, 1.1))
-        image = perturbar(image, self.condition, row["image_id"], self.seed)
+        # Los modelos y semillas de entrenamiento comparten la misma corrupción de prueba.
+        image = perturbar(image, self.condition, row["image_id"], NOISE_SEED)
         image = mitigar(image, self.mitigation)
         tensor = TF.normalize(TF.to_tensor(image), MEAN, STD)
         return tensor, CLASES.index(row["dx"]), row["image_id"]

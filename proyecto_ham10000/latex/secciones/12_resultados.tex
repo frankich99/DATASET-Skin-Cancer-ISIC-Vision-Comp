@@ -2,7 +2,7 @@
 \label{sec:resultados}
 
 \subsection{Resumen de evidencias verificadas y entrenamiento en GPU}
-Esta sección presenta las mediciones experimentales reales obtenidas tras completar íntegramente el protocolo sobre HAM10000 en la estación local con GPU NVIDIA GeForce GTX~1650 (4~GiB VRAM, controlador 621.01), PyTorch~\texttt{2.11.0+cu128} y torchvision~\texttt{0.26.0+cu128} en precisión FP32, con tamaño de lote 8, semilla 42 y \texttt{num\_workers=4} en Windows (comprobado como bit-exacto respecto a \texttt{num\_workers=0} en sesión piloto puntual previa). Ninguna celda contiene valores estimados ni proyectados.
+Esta sección presenta las mediciones experimentales reales obtenidas tras completar íntegramente el protocolo comparativo sobre HAM10000 para \textbf{cinco arquitecturas} (cuatro CNN y un Vision Transformer, todas con pesos \texttt{IMAGENET1K\_V1} de \texttt{torchvision}) en la estación local con GPU NVIDIA GeForce GTX~1650 (4~GiB VRAM, controlador 621.01), PyTorch~\texttt{2.11.0+cu128} y torchvision~\texttt{0.26.0+cu128} en precisión FP32, con tamaño de lote 8, semilla 42 y \texttt{num\_workers=4} en Windows (comprobado como bit-exacto respecto a \texttt{num\_workers=0} en sesión piloto puntual previa). Las cinco ejecuciones comparten exactamente la misma configuración (\texttt{configs/base.json}) y la misma partición fija (\texttt{split\_sha256: 583779fb...}). Ninguna celda contiene valores estimados ni proyectados.
 
 \begin{table}[htbp]\centering\small
 \caption{Resultados técnicos, de auditoría y ejecución experimental efectivamente verificados.}
@@ -15,29 +15,52 @@ Casi-duplicados entre lesiones & 0 pares con $\mathrm{RMSE}<4.5$ en $16\times 12
 Exportación física procesada & 7\,009 \texttt{train} / 1\,503 \texttt{val} / 1\,503 \texttt{test} & \texttt{dataset\_procesado.csv} \\
 Estadísticas estrictas de \texttt{train} & $\mu=[0.694,0.523,0.530]$, pesos $w_c$ & \texttt{estadisticas.json} \\
 GPU GTX 1650 y CUDA & Driver 621.01, PyTorch 2.11.0+cu128, \texttt{num\_workers=4} & \texttt{verificar\_gpu.py} / piloto de sesión \\
-Pruebas automáticas y cuaderno & 22/22 pipeline/cuaderno + 4/4 descarga; inspección local, sin ejecución real en Colab & \texttt{unittest} / verificación del notebook \\
-Entrenamiento real 3 CNN & ResNet-18 (16 ép.), EffNet-B0 (20), MobileNetV3 (19) & \texttt{best.pt}, \texttt{history.csv}, \texttt{run.json} \\
-Evaluación y consolidación & 3 corridas \texttt{val}, 21 \texttt{test} (incl.\ mitigación) & \texttt{comparacion.csv}, 12 figuras \\
+Pruebas automáticas y cuaderno & 25/25 pruebas (13 pipeline + 2 integración + 10 runtime) + 4/4 descarga; sin ejecución real en Colab & \texttt{unittest} / verificación del notebook \\
+Entrenamiento real 5 modelos & ViT-B/16 (20 ép.), ConvNeXt-Tiny (16*), ResNet-18 (16*), EffNet-B0 (20), MobileNetV3-Small (19*) & \texttt{best.pt}, \texttt{history.csv}, \texttt{run.json} \\
+Evaluación y consolidación & 40 evaluaciones (5 \texttt{val} + 35 \texttt{test}: 5 limpias, 30 perturbadas/mitigadas) & \texttt{comparacion.csv}, 18 figuras \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{table}[htbp]\centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\caption{Resumen del entrenamiento completo y selección en \texttt{val} ($n=1\,503$, \texttt{seed=42}, GTX~1650, FP32).}
+\begin{table}[htbp]\centering\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\caption{Resumen del entrenamiento completo y selección en \texttt{val} ($n=1\,503$, \texttt{seed=42}, GTX~1650, FP32, \texttt{IMAGENET1K\_V1}).}
 \label{tab:res_train}
-\begin{tabularx}{\textwidth}{@{}>{\bfseries}lr*{7}{>{\centering\arraybackslash}X}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}lr*{8}{>{\centering\arraybackslash}X}@{}}
 \toprule
-\textbf{Arquitectura} & \makecell[r]{\textbf{Parám.}\\\textbf{totales}} & \makecell{\textbf{Ép.}\\\textbf{ej.}} & \makecell{\textbf{Mejor}\\\textbf{época}} & \makecell{\textbf{Val}\\\textbf{Macro F1}} & \makecell{\textbf{Val}\\\textbf{Acc.}} & \makecell{\textbf{Tiempo}\\\textbf{total (s)}} & \makecell{\textbf{s /}\\\textbf{época}} & \makecell{\textbf{VRAM}\\\textbf{(MiB)}} \\ \midrule
-ResNet-18 & 11\,180\,103 & 16* & 11 & 0.6927 & \textbf{0.8157} & \textbf{2\,040.7} & \textbf{127.5} & 434.2 \\
-EfficientNet-B0 & 4\,016\,515 & 20 & 19 & \textbf{0.7059} & 0.8057 & 3\,771.2 & 188.6 & 805.7 \\
-MobileNetV3-Small & 1\,525\,031 & 19* & 14 & 0.6213 & 0.7991 & 2\,970.4 & 156.3 & \textbf{211.8} \\
+\textbf{Arquitectura} & \makecell[r]{\textbf{Parám.}\\\textbf{totales}} & \makecell{\textbf{Ép.}\\\textbf{ej.}} & \makecell{\textbf{Mejor}\\\textbf{época}} & \makecell{\textbf{Val}\\\textbf{Macro F1}} & \makecell{\textbf{Val}\\\textbf{Acc.}} & \makecell{\textbf{Tiempo}\\\textbf{total (s)}} & \makecell{\textbf{s /}\\\textbf{época}} & \makecell{\textbf{Med. activa}\\\textbf{\texttt{ft} (s)}} & \makecell{\textbf{VRAM}\\\textbf{(MiB)}} \\ \midrule
+ViT-B/16 & 85\,804\,039 & 20 & 17 & \textbf{0.7710} & \textbf{0.8563} & 20\,340.3$^{\dagger}$ & 1\,017.0$^{\dagger}$ & 603.9 & 2\,042.2 \\
+ConvNeXt-Tiny & 27\,825\,511 & 16* & 11 & 0.7643 & 0.8456 & 33\,395.0$^{\dagger}$ & 2\,087.2$^{\dagger}$ & 518.6 & 1\,250.8 \\
+ResNet-18 & 11\,180\,103 & 16* & 11 & 0.6927 & 0.8157 & \textbf{2\,040.7} & \textbf{127.5} & \textbf{121.8} & 434.2 \\
+EfficientNet-B0 & 4\,016\,515 & 20 & 19 & 0.7059 & 0.8057 & 3\,771.2 & 188.6 & 198.5 & 805.7 \\
+MobileNetV3-Small & 1\,525\,031 & 19* & 14 & 0.6213 & 0.7991 & 2\,970.4 & 156.3 & 159.6 & \textbf{211.8} \\
 \bottomrule
 \end{tabularx}
-\par\smallskip{\scriptsize\raggedright Nota: el asterisco (*) indica parada temprana activada por paciencia de cinco épocas sin mejora en \texttt{val\_macro\_f1}. En negrita se destaca el mejor valor por columna (menor costo en tiempo y VRAM).\par}
+\par\smallskip{\scriptsize\raggedright Nota: las filas se ordenan por Macro~F1 descendente en \texttt{test} limpio. El asterisco (*) indica parada temprana (paciencia de cinco épocas sin mejora en \texttt{val\_macro\_f1}). En negrita se destaca el mejor valor por columna (menor costo en tiempo y VRAM). El tiempo total (\texttt{training\_seconds}) y \texttt{s/época} reflejan el reloj de pared exacto registrado en \texttt{run.json}. La daga ($^{\dagger}$) señala corridas con interrupciones por suspensión del sistema en Windows: ConvNeXt-Tiny en las épocas~2 (6\,798.8~s) y~3 (19\,670.5~s), y ViT-B/16 en la época~17 (8\,552.9~s). La columna \textit{Med.\ activa \texttt{ft} (s)} reporta la mediana de duración por época de ajuste fino (épocas $\ge 3$) excluyendo las épocas afectadas por suspensión; para referencia, la mediana de fase de cabeza (épocas 1--2) fue 268.0~s (ResNet-18), 116.0~s (EfficientNet-B0), 127.9~s (MobileNetV3-Small), 170.2~s (ConvNeXt-Tiny, época~1) y 398.7~s (ViT-B/16).\par}
 \end{table}
 
-La Tabla~\ref{tab:res_train} y las curvas de aprendizaje (Figuras~\ref{fig:curvas_resnet}, \ref{fig:curvas_effnet} y~\ref{fig:curvas_mobilenet}) evidencian un comportamiento estable del esquema en dos fases bajo \texttt{configs/base.json}. Durante las dos primeras épocas de adaptación exclusiva de cabeza, las pérdidas de entrenamiento y validación descienden de forma moderada mientras el Macro~F1 se mantiene acotado (alrededor de 0.22--0.38); al desbloquear los pesos preentrenados en la época~3 con decaimiento coseno (\texttt{backbone\_lr}=$10^{-5}$), las tres redes experimentan un salto pronunciado en discriminación multiclase sin divergencia de \texttt{val\_loss}. ResNet-18 converge con mayor rapidez (mejor época~11, parada temprana en~16 tras \texttt{val\_macro\_f1}=0.6927), EfficientNet-B0 alcanza el mayor Macro~F1 de validación en la época~19 (0.7059) consumiendo todo el presupuesto de 20 épocas, y MobileNetV3-Small se estanca antes en torno a 0.6213 (mejor época~14, parada temprana en~19).
+La Tabla~\ref{tab:res_train} y las curvas de aprendizaje (Figuras~\ref{fig:curvas_vit}--\ref{fig:curvas_mobilenet}) evidencian un comportamiento bien diferenciado entre familias arquitectónicas bajo la receta compartida en dos fases (\texttt{configs/base.json}). Durante las dos primeras épocas de adaptación exclusiva de cabeza, el Macro~F1 de validación oscila entre 0.2152 (época~1 de ResNet-18) y 0.3957 (época~2 de ViT-B/16). Al desbloquear el extractor en la época~3 con decaimiento coseno (\texttt{backbone\_lr}=$10^{-5}$), los cinco modelos experimentan un salto pronunciado: en apenas tres épocas de ajuste fino, \textbf{ViT-B/16} alcanza 0.7530 (época~5) y \textbf{ConvNeXt-Tiny} supera 0.7160 (época~5), distanciándose rápidamente de las tres CNN base.
+
+Sin embargo, la dinámica de \texttt{val\_loss} revela diferencias relevantes de regularización y sobreajuste:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \textbf{ViT-B/16} alcanza su mínimo \texttt{val\_loss} en la época~6 (0.4979), pero posteriormente diverge de forma sostenida hasta 1.1456 en la época~17 (donde obtiene el máximo \texttt{val\_macro\_f1} = 0.7710) y 1.1356 en la época~20, mientras la entropía cruzada de entrenamiento sin ponderar (\texttt{train\_ce\_unweighted}) cae hasta 0.0078 (mínimo 0.0066 en la época~19), señal clara de \textbf{sobreajuste en calibración} a pesar de mantener alto Macro~F1 de clasificación.
+\item \textbf{ConvNeXt-Tiny} presenta un mínimo más bajo de \texttt{val\_loss} en la época~7 (0.3854), con aumento moderado hasta 0.4939 en su mejor época (11; \texttt{val\_macro\_f1} = 0.7643) y 0.5688 al activar parada temprana en la época~16 (\texttt{train\_ce\_unweighted} = 0.1491).
+\item Entre las tres CNN base, \textbf{EfficientNet-B0} mantiene una pérdida descendente hasta el final (\texttt{val\_loss} mínimo 0.4874 en la época~20; mejor \texttt{val\_macro\_f1} = 0.7059 en la época~19), \textbf{ResNet-18} converge rápidamente (mínimo \texttt{val\_loss} 0.5146 en época~12; mejor \texttt{val\_macro\_f1} = 0.6927 en época~11; parada temprana en~16) y \textbf{MobileNetV3-Small} se estanca en 0.6213 (mínimo \texttt{val\_loss} 0.5534 en época~12; parada temprana en~19).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{curvas_vit_b_16_seed42.png}
+\caption{Curvas reales de pérdida y métricas en validación por época para ViT-B/16 (20 épocas completas; \texttt{seed=42}, \texttt{history.csv}). Nótese la divergencia de \texttt{val\_loss} desde la época~6 (0.4979) hasta la época~20 (1.1356).}
+\label{fig:curvas_vit}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{curvas_convnext_tiny_seed42.png}
+\caption{Curvas reales de pérdida y métricas en validación por época para ConvNeXt-Tiny (16 épocas, parada temprana; \texttt{seed=42}, \texttt{history.csv}).}
+\label{fig:curvas_convnext}
+\end{figure}
 
 \begin{figure}[htbp]
 \centering
@@ -61,59 +84,126 @@ La Tabla~\ref{tab:res_train} y las curvas de aprendizaje (Figuras~\ref{fig:curva
 \end{figure}
 
 \FloatBarrier
-\subsection{Comparación global y eficiencia de los tres algoritmos}
+\subsection{Comparación global, significancia estadística y eficiencia en GPU}
+Como referencia elemental, predecir siempre la clase mayoritaria de entrenamiento (\texttt{nv}) en prueba limpia obtiene una exactitud de \textbf{0.6687} y un Macro~F1 de \textbf{0.1145}. Los cinco modelos superan ampliamente esta línea base. Todas las métricas provienen de las \textbf{40 evaluaciones} registradas (5 en \texttt{val} y 35 en \texttt{test}: 5 limpias, 20 perturbadas base y 10 con mitigación espacial).
+
 Tras congelar los mejores checkpoints de validación (\texttt{best.pt}), se evaluó una única vez la partición \texttt{test} ($n=1\,503$) mediante \texttt{-{}-confirmar-test}. La Tabla~\ref{tab:res_global} y la Figura~\ref{fig:comp_metricas} consolidan la calidad predictiva en \texttt{test} limpio junto con el costo real medido sobre la GTX~1650.
 
 \begin{table}[htbp]\centering\scriptsize
-\setlength{\tabcolsep}{1.8pt}
-\caption{Comparación global de desempeño en \texttt{test} limpio ($n=1\,503$) y eficiencia computacional entre los tres algoritmos.}
+\setlength{\tabcolsep}{1.7pt}
+\caption{Comparación global de desempeño en \texttt{test} limpio ($n=1\,503$) y eficiencia computacional entre las cinco arquitecturas.}
 \label{tab:res_global}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}l*{9}{>{\centering\arraybackslash}X}@{}}
 \toprule
-\textbf{Arquitectura} & \makecell{\textbf{Acc.}} & \makecell{\textbf{Macro}\\\textbf{Prec.}} & \makecell{\textbf{Macro}\\\textbf{F1}} & \makecell{\textbf{Bal.}\\\textbf{Acc.}} & \makecell{\textbf{Rec.}\\\textbf{\texttt{mel}}} & \makecell{\textbf{AUC}\\\textbf{OVR}} & \makecell{\textbf{s /}\\\textbf{época}} & \makecell{\textbf{Lat. med.}\\\textbf{(P95, ms)}} & \makecell{\textbf{VRAM}\\\textbf{(MiB)}} \\ \midrule
-ResNet-18 & \textbf{0.8031} & 0.6591 & \textbf{0.6786} & \textbf{0.7174} & 0.6012 & \textbf{0.9596} & \textbf{127.5} & \makecell{\textbf{7.22}\\{\tiny (8.09)}} & 434.2 \\
-EfficientNet-B0 & 0.8004 & \textbf{0.6741} & 0.6778 & 0.7025 & \textbf{0.6607} & 0.9587 & 188.6 & \makecell{24.60\\{\tiny (25.97)}} & 805.7 \\
-MobileNetV3-Small & 0.7625 & 0.6474 & 0.5700 & 0.5604 & 0.4167 & 0.9407 & 156.3 & \makecell{22.40\\{\tiny (23.97)}} & \textbf{211.8} \\
+\textbf{Arquitectura} & \makecell{\textbf{Acc.}} & \makecell{\textbf{Macro}\\\textbf{Prec.}} & \makecell{\textbf{Macro}\\\textbf{F1}} & \makecell{\textbf{Bal.}\\\textbf{Acc.}} & \makecell{\textbf{Rec.}\\\textbf{\texttt{mel}}} & \makecell{\textbf{AUC}\\\textbf{OVR}} & \makecell{\textbf{Med. \texttt{ft}}\\\textbf{(s/ép.)}} & \makecell{\textbf{Lat. med.}\\\textbf{(P95, ms)}} & \makecell{\textbf{VRAM}\\\textbf{(MiB)}} \\ \midrule
+ViT-B/16 & \textbf{0.8483} & \textbf{0.7930} & \textbf{0.7758} & 0.7658 & 0.4881 & 0.9658 & 603.9 & \makecell{28.00\\{\tiny (28.45)}} & 2\,042.2 \\
+ConvNeXt-Tiny & 0.8224 & 0.7779 & 0.7609 & \textbf{0.7699} & \textbf{0.6726} & \textbf{0.9717} & 518.6 & \makecell{17.76\\{\tiny (19.32)}} & 1\,250.8 \\
+ResNet-18 & 0.8031 & 0.6591 & 0.6786 & 0.7174 & 0.6012 & 0.9596 & \textbf{121.8} & \makecell{\textbf{7.22}\\{\tiny (8.09)}} & 434.2 \\
+EfficientNet-B0 & 0.8004 & 0.6741 & 0.6778 & 0.7025 & 0.6607 & 0.9587 & 198.5 & \makecell{24.60\\{\tiny (25.97)}} & 805.7 \\
+MobileNetV3-Small & 0.7625 & 0.6474 & 0.5700 & 0.5604 & 0.4167 & 0.9407 & 159.6 & \makecell{22.40\\{\tiny (23.97)}} & \textbf{211.8} \\
 \bottomrule
 \end{tabularx}
-\par\smallskip{\scriptsize\raggedright Nota: la latencia corresponde exclusivamente a \texttt{forward()} en GPU con \texttt{batch=1} (sin E/S ni preprocesamiento). Entre las corridas repetidas del mismo modelo en la GTX~1650 se observó dispersión operativa de $6.86$--$9.46$~ms (ResNet-18), $22.49$--$34.82$~ms (EfficientNet-B0) y $15.26$--$22.40$~ms (MobileNetV3-Small).\par}
+\par\smallskip{\scriptsize\raggedright Nota: \textit{Med.\ \texttt{ft}} corresponde a la mediana activa por época de ajuste fino sin interrupciones de suspensión (valores brutos de reloj de pared en Tabla~\ref{tab:res_train}). La latencia corresponde exclusivamente a \texttt{forward()} en GPU con \texttt{batch=1} (sin E/S ni preprocesamiento). Rango entre las siete corridas \texttt{test} por modelo: 27.98--28.22~ms (ViT-B/16), 17.16--18.08~ms (ConvNeXt-Tiny), 6.86--9.46~ms (ResNet-18), 22.49--34.82~ms (EfficientNet-B0) y 15.26--22.40~ms (MobileNetV3-Small).\par}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{comparacion_metricas.png}
-\caption{Comparación visual del desempeño predictivo en \texttt{test} limpio (izquierda) y del costo computacional en GTX~1650 (derecha).}
+\caption{Comparación visual del desempeño predictivo en \texttt{test} limpio (izquierda) y del costo computacional en GTX~1650 (derecha) para las cinco arquitecturas.}
 \label{fig:comp_metricas}
 \end{figure}
 
-Los resultados globales muestran dos hallazgos relevantes. En primer lugar, bajo este protocolo común y hardware, \textbf{ResNet-18} ofrece el mejor compromiso observado desempeño--latencia (Macro~F1 = 0.6786, Macro~Prec.\ = 0.6591, \textit{Balanced Accuracy} = 0.7174, $\mathrm{AUC}_{\mathrm{OVR}}$ = 0.9596, \texttt{forward()} = 7.22~ms), frente a \textbf{EfficientNet-B0} (Macro~F1 = 0.6778, Macro~Prec.\ = 0.6741, mayor sensibilidad limpia en melanoma con 0.6607 vs.\ 0.6012). Sin embargo, la diferencia puntual de $0.00084$ en Macro~F1 entre ambas arquitecturas \textbf{no demuestra superioridad estadística ni equivalencia}: un análisis complementario por \textit{bootstrap} pareado sobre los $1\,118$ grupos independientes (\texttt{group\_id}) de \texttt{test} arroja un intervalo de confianza al 95\% de $[-0.0429, +0.0464]$. En cambio, \textbf{MobileNetV3-Small} pierde más de 10.8 puntos porcentuales en Macro~F1 (0.5700) y 15.7 puntos en \textit{Balanced Accuracy} (0.5604), aunque su \textit{Accuracy} aparente (0.7625) luzca elevada por el peso de la clase mayoritaria \texttt{nv}.
+El ordenamiento obtenido en Macro~F1 sobre \texttt{test} limpio es notable:
+\begin{align*}
+&\textbf{ViT-B/16}\ (0.7758) > \textbf{ConvNeXt-Tiny}\ (0.7609) > \text{ResNet-18}\ (0.6786) \\
+&\qquad > \text{EfficientNet-B0}\ (0.6778) > \text{MobileNetV3-Small}\ (0.5700).
+\end{align*}
+Este resultado \textbf{reproduce exactamente la jerarquía de familias arquitectónicas} reportada en la referencia de la Unidad~III (Mery et al., 2022~\cite{mery2022}), donde las arquitecturas de atención global (\textit{Vision Transformer}~\cite{dosovitskiy2021}) y las convolucionales modernizadas (\textit{ConvNeXt}~\cite{liu2022convnext}) superan con holgura a las CNN clásicas y móviles bajo protocolos estandarizados de dermatoscopia.
 
-En segundo lugar, en eficiencia real sobre GPU GTX~1650 en FP32, \textbf{ResNet-18} entrena en 127.5~s/época y registra una latencia mediana de \texttt{forward()} (\texttt{batch=1}, excluyendo lectura en disco y preprocesamiento) de \textbf{7.22~ms} (P95 = 8.09~ms; rango entre corridas repetidas: $6.86$--$9.46$~ms), frente a $22.40$~ms en MobileNetV3-Small (rango $15.26$--$22.40$~ms) y $24.60$~ms en EfficientNet-B0 (rango $22.49$--$34.82$~ms). Aunque MobileNetV3-Small minimiza el pico de VRAM (211.8~MiB frente a 434.2~MiB en ResNet-18 y 805.7~MiB en EfficientNet-B0), una hipótesis interpretativa plausible (no verificada mediante perfilado de núcleos ni estudios de ablación) es que la secuencia profunda de capas separables, bloques SE y activaciones \textit{h-swish} genere mayor sobrecarga de lanzamiento de núcleos y fragmentación de accesos en CUDA que las convoluciones residuales estándar $3\times 3$ de ResNet-18 en \texttt{batch=1}.
+Para evaluar si las diferencias puntuales exceden la variabilidad muestral de las lesiones en \texttt{test}, la Tabla~\ref{tab:res_bootstrap} presenta cuatro contrastes pareados mediante \textit{bootstrap} percentil por conglomerados (\texttt{group\_id}, 1\,118 grupos independientes, 10\,000 réplicas, semilla 42).
+
+\begin{table}[htbp]\centering\small
+\caption{Contrastes estadísticos pareados de Macro~F1 en \texttt{test} limpio (\textit{bootstrap} percentil por \texttt{group\_id}, 10\,000 réplicas, $n_{\mathrm{grupos}}=1\,118$, semilla 42).}
+\label{tab:res_bootstrap}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}lccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textrm{\textbf{Contraste ($A - B$)}} & \textbf{$\Delta$ Macro F1} & \textbf{IC95\% inferior} & \textbf{IC95\% superior} & \textbf{Interpretación estadística} \\ \midrule
+vit\_b\_16 $-$ convnext\_tiny & $+0.014902$ & $-0.031666$ & $+0.063902$ & Sin superioridad estadística entre \#1 y \#2 \\
+vit\_b\_16 $-$ resnet18 & $+0.097181$ & $+0.047041$ & $+0.150702$ & \textbf{Significativamente superior} ($>0$) \\
+convnext\_tiny $-$ resnet18 & $+0.082280$ & $+0.033952$ & $+0.132752$ & \textbf{Significativamente superior} ($>0$) \\
+resnet18 $-$ efficientnet\_b0 & $+0.000843$ & $-0.042637$ & $+0.044505$ & Empate estadístico (sin superioridad ni equivalencia) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los resultados globales revelan dos niveles claros de desempeño y un contraste nítido en eficiencia GPU:
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+\item \textbf{Salto estadísticamente significativo de la generación moderna:} tanto \textbf{ViT-B/16} ($\Delta=+0.0972$, IC95\% $[+0.0470, +0.1507]$) como \textbf{ConvNeXt-Tiny} ($\Delta=+0.0823$, IC95\% $[+0.0340, +0.1328]$) superan de forma estadísticamente significativa a ResNet-18 (y, por amplia brecha, a MobileNetV3-Small, con $+0.2058$ puntos para ViT-B/16). Entre \#1 y \#2 ($\Delta=+0.0149$, IC95\% $[-0.0317, +0.0639]$), en cambio, no puede afirmarse superioridad estadística bajo una sola semilla.
+\item \textbf{Dualidad clínica--estadística entre ViT-B/16 y ConvNeXt-Tiny:} \textbf{ViT-B/16} lidera en \textit{Accuracy} (\textbf{0.8483}), Macro~Prec.\ (\textbf{0.7930}) y Macro~F1 (\textbf{0.7758}), pero con menor sensibilidad limpia en melanoma (\textbf{0.4881}). \textbf{ConvNeXt-Tiny} lidera en \textit{Balanced Accuracy} (\textbf{0.7699}), $\mathrm{AUC}_{\mathrm{OVR}}$ macro (\textbf{0.9717}) y sensibilidad limpia en melanoma (\textbf{0.6726}; 113/168), ofreciendo además una eficiencia muy superior dentro del estrato de alto desempeño: es \textbf{1.58$\times$ más rápida} en \texttt{forward()} que ViT-B/16 (17.76 vs.\ 28.00~ms), emplea \textbf{3.08$\times$ menos parámetros} (27.83~M vs.\ 85.80~M) y consume \textbf{38.8\% menos VRAM} (1\,250.8 vs.\ 2\,042.2~MiB).
+\item \textbf{Eficiencia absoluta en hardware modesto:} \textbf{ResNet-18} se mantiene como la arquitectura \textbf{más rápida} en inferencia \texttt{batch=1} (\textbf{7.22~ms}, P95 = 8.09~ms; \textbf{2.46$\times$} más rápida que ConvNeXt-Tiny y \textbf{3.88$\times$} que ViT-B/16) y en entrenamiento activo (121.8~s/época). Su empate estadístico con EfficientNet-B0 ($\Delta=+0.000843$, IC95\% $[-0.0426, +0.0445]$) se resuelve operativamente a favor de ResNet-18 en velocidad y VRAM, salvo cuando se priorice sensibilidad limpia de melanoma dentro del grupo base (0.6607 en EfficientNet-B0). \textbf{MobileNetV3-Small} minimiza memoria (\textbf{211.8~MiB}, $9.6\times$ menos que ViT-B/16), pero penaliza gravemente el Macro~F1 (0.5700) sin ofrecer ventaja de latencia GPU (22.40~ms).
+\end{itemize}
 
 \FloatBarrier
 \subsection{Comparación detallada por categoría diagnóstica}
-Debido al desbalance de $58.3:1$, la Tabla~\ref{tab:res_clases} desglosa \textit{Precision}, \textit{Recall}, F1 y $\mathrm{AUC}_{\mathrm{OVR}}$ sobre las siete categorías diagnósticas de \texttt{test} ($n=1\,503$), complementada con las matrices de confusión (Figuras~\ref{fig:conf_resnet}--\ref{fig:conf_mobilenet}) y las curvas ROC OVR comparativas e individuales (Figuras~\ref{fig:roc_comp} y~\ref{fig:roc_resnet}--\ref{fig:roc_mobilenet}).
+Debido al desbalance de $58.3:1$, el desglose de \textit{Precision}, \textit{Recall}, F1 y $\mathrm{AUC}_{\mathrm{OVR}}$ por categoría en \texttt{test} ($n=1\,503$) se presenta en dos tablas limpias y legibles: la Tabla~\ref{tab:res_clases} reúne las tres CNN base y la Tabla~\ref{tab:res_clases_modernas} las dos arquitecturas modernas (ConvNeXt-Tiny y ViT-B/16). En ambas tablas se resalta en negrita el \textbf{mejor valor global entre las cinco arquitecturas} por clase y métrica. Complementan el análisis las matrices de confusión (Figuras~\ref{fig:conf_vit}--\ref{fig:conf_mobilenet}) y las curvas ROC OVR comparativas e individuales (Figuras~\ref{fig:roc_comp} y~\ref{fig:roc_vit}--\ref{fig:roc_mobilenet}).
 
 \begin{table}[htbp]\centering\scriptsize
-\setlength{\tabcolsep}{1.3pt}
-\caption{Desglose comparativo de Precision (P), Recall (R), F1 y AUC OVR por clase en el conjunto fijo \texttt{test} ($n=1\,503$).}
+\setlength{\tabcolsep}{1.5pt}
+\caption{Desglose por clase en \texttt{test} limpio ($n=1\,503$) --- \textbf{Parte I: tres CNN base} (ResNet-18, EfficientNet-B0 y MobileNetV3-Small).}
 \label{tab:res_clases}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\ttfamily}lrr*{12}{r}@{}}
 \toprule
 \textrm{\textbf{Clase}} & \makecell[r]{\textbf{Sop.}\\\textbf{\texttt{test}}} & \makecell[r]{\textbf{$w_c$}\\\textbf{\texttt{train}}} & \multicolumn{4}{c}{\textbf{ResNet-18}} & \multicolumn{4}{c}{\textbf{EfficientNet-B0}} & \multicolumn{4}{c}{\textbf{MobileNetV3-Small}} \\
 \cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(lr){12-15}
  & & & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{AUC} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{AUC} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{AUC} \\ \midrule
-akiec & 49 & 4.3916 & 0.6889 & \textbf{0.6327} & 0.6596 & 0.9791 & \textbf{0.8571} & 0.6122 & \textbf{0.7143} & \textbf{0.9878} & 0.7273 & 0.1633 & 0.2667 & 0.9743 \\
-bcc & 78 & 2.7891 & \textbf{0.7812} & 0.6410 & \textbf{0.7042} & \textbf{0.9798} & 0.7500 & 0.6154 & 0.6761 & 0.9743 & 0.6118 & \textbf{0.6667} & 0.6380 & 0.9720 \\
-bkl & 165 & 1.3021 & 0.5967 & 0.6545 & 0.6243 & \textbf{0.9320} & \textbf{0.6054} & \textbf{0.6788} & \textbf{0.6400} & 0.9261 & 0.4589 & 0.6424 & 0.5354 & 0.8881 \\
-df & 17 & 12.5161 & 0.4000 & \textbf{0.7059} & \textbf{0.5106} & \textbf{0.9882} & 0.3750 & 0.5294 & 0.4390 & 0.9708 & \textbf{0.5556} & 0.2941 & 0.3846 & 0.9692 \\
-mel & 168 & 1.2853 & \textbf{0.5233} & 0.6012 & 0.5596 & 0.8947 & 0.4868 & \textbf{0.6607} & \textbf{0.5606} & \textbf{0.9113} & 0.4698 & 0.4167 & 0.4416 & 0.8594 \\
-nv & 1\,005 & 0.2133 & 0.9200 & 0.8816 & \textbf{0.9004} & 0.9458 & \textbf{0.9297} & 0.8687 & 0.8981 & \textbf{0.9488} & 0.8906 & \textbf{0.8826} & 0.8866 & 0.9281 \\
-vasc & 21 & 10.0129 & 0.7037 & 0.9048 & 0.7917 & \textbf{0.9976} & 0.7143 & \textbf{0.9524} & 0.8163 & 0.9921 & \textbf{0.8182} & 0.8571 & \textbf{0.8372} & 0.9938 \\ \midrule
-\textrm{\textbf{Macro}} & \textbf{1\,503} & --- & 0.6591 & \textbf{0.7174} & \textbf{0.6786} & \textbf{0.9596} & \textbf{0.6741} & 0.7025 & 0.6778 & 0.9587 & 0.6474 & 0.5604 & 0.5700 & 0.9407 \\
+akiec & 49 & 4.3916 & 0.6889 & 0.6327 & 0.6596 & 0.9791 & 0.8571 & 0.6122 & \textbf{0.7143} & \textbf{0.9878} & 0.7273 & 0.1633 & 0.2667 & 0.9743 \\
+bcc & 78 & 2.7891 & \textbf{0.7812} & 0.6410 & 0.7042 & 0.9798 & 0.7500 & 0.6154 & 0.6761 & 0.9743 & 0.6118 & 0.6667 & 0.6380 & 0.9720 \\
+bkl & 165 & 1.3021 & 0.5967 & 0.6545 & 0.6243 & 0.9320 & 0.6054 & 0.6788 & 0.6400 & 0.9261 & 0.4589 & 0.6424 & 0.5354 & 0.8881 \\
+df & 17 & 12.5161 & 0.4000 & 0.7059 & 0.5106 & 0.9882 & 0.3750 & 0.5294 & 0.4390 & 0.9708 & 0.5556 & 0.2941 & 0.3846 & 0.9692 \\
+mel & 168 & 1.2853 & 0.5233 & 0.6012 & 0.5596 & 0.8947 & 0.4868 & 0.6607 & 0.5606 & 0.9113 & 0.4698 & 0.4167 & 0.4416 & 0.8594 \\
+nv & 1\,005 & 0.2133 & 0.9200 & 0.8816 & 0.9004 & 0.9458 & 0.9297 & 0.8687 & 0.8981 & 0.9488 & 0.8906 & 0.8826 & 0.8866 & 0.9281 \\
+vasc & 21 & 10.0129 & 0.7037 & 0.9048 & 0.7917 & 0.9976 & 0.7143 & \textbf{0.9524} & 0.8163 & 0.9921 & 0.8182 & 0.8571 & 0.8372 & 0.9938 \\ \midrule
+\textrm{\textbf{Macro}} & \textbf{1\,503} & --- & 0.6591 & 0.7174 & 0.6786 & 0.9596 & 0.6741 & 0.7025 & 0.6778 & 0.9587 & 0.6474 & 0.5604 & 0.5700 & 0.9407 \\
 \bottomrule
 \end{tabular*}
+\par\smallskip{\scriptsize\raggedright Nota: en negrita se marca el mejor valor \textbf{global} comparando simultáneamente las cinco arquitecturas (Tablas~\ref{tab:res_clases} y~\ref{tab:res_clases_modernas}).\par}
 \end{table}
+
+\begin{table}[htbp]\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Desglose por clase en \texttt{test} limpio ($n=1\,503$) --- \textbf{Parte II: arquitecturas modernas} (ConvNeXt-Tiny y ViT-B/16).}
+\label{tab:res_clases_modernas}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\ttfamily}lrr*{8}{r}@{}}
+\toprule
+\textrm{\textbf{Clase}} & \makecell[r]{\textbf{Sop.}\\\textbf{\texttt{test}}} & \makecell[r]{\textbf{$w_c$}\\\textbf{\texttt{train}}} & \multicolumn{4}{c}{\textbf{ConvNeXt-Tiny}} & \multicolumn{4}{c}{\textbf{ViT-B/16}} \\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+ & & & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{AUC} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{AUC} \\ \midrule
+akiec & 49 & 4.3916 & \textbf{0.8929} & 0.5102 & 0.6494 & 0.9857 & 0.6346 & \textbf{0.6735} & 0.6535 & 0.9626 \\
+bcc & 78 & 2.7891 & 0.7465 & 0.6795 & 0.7114 & \textbf{0.9848} & 0.7568 & \textbf{0.7179} & \textbf{0.7368} & 0.9824 \\
+bkl & 165 & 1.3021 & 0.7052 & \textbf{0.7394} & \textbf{0.7219} & \textbf{0.9545} & \textbf{0.7099} & 0.6970 & 0.7034 & 0.9483 \\
+df & 17 & 12.5161 & 0.7391 & \textbf{1.0000} & 0.8500 & 0.9986 & \textbf{0.8333} & 0.8824 & \textbf{0.8571} & \textbf{0.9989} \\
+mel & 168 & 1.2853 & 0.4809 & \textbf{0.6726} & 0.5608 & \textbf{0.9220} & \textbf{0.7193} & 0.4881 & \textbf{0.5816} & 0.9117 \\
+nv & 1\,005 & 0.2133 & \textbf{0.9307} & 0.8826 & 0.9060 & \textbf{0.9570} & 0.8975 & \textbf{0.9493} & \textbf{0.9226} & 0.9566 \\
+vasc & 21 & 10.0129 & 0.9500 & 0.9048 & 0.9268 & 0.9994 & \textbf{1.0000} & \textbf{0.9524} & \textbf{0.9756} & \textbf{1.0000} \\ \midrule
+\textrm{\textbf{Macro}} & \textbf{1\,503} & --- & 0.7779 & \textbf{0.7699} & 0.7609 & \textbf{0.9717} & \textbf{0.7930} & 0.7658 & \textbf{0.7758} & 0.9658 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\scriptsize\raggedright Nota: en negrita se marca el mejor valor \textbf{global} comparando las cinco arquitecturas (Tablas~\ref{tab:res_clases} y~\ref{tab:res_clases_modernas}). En \texttt{vasc} Recall empatan EfficientNet-B0 y ViT-B/16 (0.9524; 20/21).\par}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{confusion_vit_b_16_42_test_clean.png}
+\caption{Matriz de confusión $7\times 7$ de ViT-B/16 en \texttt{test} limpio ($n=1\,503$, \texttt{seed=42}).}
+\label{fig:conf_vit}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{confusion_convnext_tiny_42_test_clean.png}
+\caption{Matriz de confusión $7\times 7$ de ConvNeXt-Tiny en \texttt{test} limpio ($n=1\,503$, \texttt{seed=42}).}
+\label{fig:conf_convnext}
+\end{figure}
 
 \begin{figure}[htbp]
 \centering
@@ -137,18 +227,32 @@ vasc & 21 & 10.0129 & 0.7037 & 0.9048 & 0.7917 & \textbf{0.9976} & 0.7143 & \tex
 \end{figure}
 \FloatBarrier
 
-El análisis por categoría revela dónde se origina la brecha entre modelos:
+El análisis por categoría explica con precisión dónde surge la ventaja de las arquitecturas modernas y qué compromisos específicos persisten:
 \begin{itemize}[leftmargin=1.4em,itemsep=3pt]
-\item \textbf{Melanoma (\texttt{mel}, $n=168$):} es la categoría más crítica y difícil de separar. EfficientNet-B0 alcanza la mayor sensibilidad (0.6607; 111/168 aciertos) y F1 (0.5606) con \textit{Precision} de 0.4868, mientras ResNet-18 logra mayor \textit{Precision} (0.5233), \textit{Recall} de 0.6012 (101/168 aciertos; 92 falsos positivos, 67 falsos negativos) y F1 muy cercano (0.5596) gracias a menor tasa de confusión desde \texttt{nv} (64 casos frente a 74 en EfficientNet-B0) y \texttt{bkl} (22 frente a 34). MobileNetV3-Small cae a 0.4167 de sensibilidad (solo 70/168, \textit{Precision} = 0.4698), confundiendo 56 melanomas con \texttt{nv} y 36 con \texttt{bkl}.
-\item \textbf{Clases minoritarias (\texttt{akiec}, \texttt{df}, \texttt{vasc}):} en \texttt{vasc} ($n=21$), las tres redes logran alta separabilidad (F1 entre 0.7917 y 0.8372; 18--20 aciertos). En cambio, en \texttt{akiec} ($n=49$) y \texttt{df} ($n=17$) MobileNetV3-Small colapsa en cobertura: aunque mantiene \textit{Precision} moderada (0.7273 en \texttt{akiec}, 0.5556 en \texttt{df}), solo acierta 8/49 en \texttt{akiec} (\textit{Recall} = 0.1633, F1 = 0.2667, derivando 21 casos a \texttt{bkl} y 16 a \texttt{bcc}) y 5/17 en \texttt{df} (\textit{Recall} = 0.2941, F1 = 0.3846). ResNet-18 lidera en \texttt{df} (F1 = 0.5106, \textit{Recall} = 0.7059; 12/17) y \texttt{bcc} (F1 = 0.7042, \textit{Precision} = 0.7812), mientras EfficientNet-B0 lidera en \texttt{akiec} (P = 0.8571, F1 = 0.7143) y \texttt{bkl} (P = 0.6054, F1 = 0.6400).
-\item \textbf{Clase mayoritaria (\texttt{nv}, $n=1\,005$):} las tres arquitecturas muestran comportamiento homogéneo (\textit{Precision} entre 0.8906 y 0.9297; F1 entre 0.8866 y 0.9004), confirmando que el uso de pesos $w_c$ evita el colapso hacia \texttt{nv}, aunque persiste una confusión bidireccional moderada en la frontera pigmentada \texttt{nv}--\texttt{mel}--\texttt{bkl}.
+\item \textbf{Melanoma (\texttt{mel}, $n=168$):} evidencia un contraste fundamental entre \textbf{ViT-B/16} y \textbf{ConvNeXt-Tiny}. ViT-B/16 alcanza la mayor \textit{Precision} (\textbf{0.7193}; únicamente \textbf{32 falsos positivos}, 21 desde \texttt{nv} y 9 desde \texttt{bkl}) y el mayor F1 en melanoma (\textbf{0.5816}), pero su frontera conservadora reduce el \textit{Recall} a \textbf{0.4881} (82/168 aciertos, con \textbf{61 melanomas clasificados como \texttt{nv}} y 16 como \texttt{bkl}). En el extremo opuesto, \textbf{ConvNeXt-Tiny} obtiene el mayor \textit{Recall} limpio (\textbf{0.6726}; 113/168 aciertos, 37 \texttt{mel$\to$nv}) y el mayor $\mathrm{AUC}_{\mathrm{OVR}}$ en \texttt{mel} (\textbf{0.9220}), aunque con 122 falsos positivos (87 desde \texttt{nv}, \textit{Precision} = 0.4809, F1 = 0.5608). Entre las CNN base, EfficientNet-B0 se acerca en cobertura (0.6607; 111/168, 117 FP) y ResNet-18 en equilibrio (0.6012; 101/168, 92 FP), mientras MobileNetV3-Small cae a 0.4167 (70/168).
+\item \textbf{Clases minoritarias (\texttt{vasc}, \texttt{df}, \texttt{akiec}):} aquí se produce el salto más drástico de la nueva generación. En \textbf{\texttt{vasc}} ($n=21$), \textbf{ViT-B/16} alcanza \textbf{Precision = 1.0000}, \textit{Recall} = \textbf{0.9524} (20/21), \textbf{F1 = 0.9756} y \textbf{AUC = 1.0000}, seguido de cerca por ConvNeXt-Tiny (F1 = 0.9268, AUC = 0.9994). En \textbf{\texttt{df}} ($n=17$), \textbf{ConvNeXt-Tiny} logra cobertura perfecta (\textbf{Recall = 1.0000}; 17/17, F1 = 0.8500, AUC = 0.9986) y ViT-B/16 alcanza F1 = \textbf{0.8571} (15/17, P = 0.8333, AUC = 0.9989), superando en más de 34 puntos porcentuales de F1 a la mejor CNN base (ResNet-18: 0.5106). En \textbf{\texttt{akiec}} ($n=49$), EfficientNet-B0 conserva el mayor F1 (0.7143) y AUC (0.9878), mientras ConvNeXt-Tiny logra la mayor \textit{Precision} (0.8929) y ViT-B/16 el mayor \textit{Recall} (0.6735). En \textbf{\texttt{bcc}} ($n=78$) lidera ViT-B/16 (F1 = 0.7368) y en \textbf{\texttt{bkl}} ($n=165$) lidera ConvNeXt-Tiny (F1 = 0.7219, AUC = 0.9545).
+\item \textbf{Clase mayoritaria (\texttt{nv}, $n=1\,005$):} ViT-B/16 exhibe el mayor \textit{Recall} (0.9493; 954/1\,005) y F1 (0.9226), consistente con su tendencia más conservadora hacia \texttt{mel}; ConvNeXt-Tiny logra la mayor \textit{Precision} (0.9307) y AUC (0.9570). Ningún modelo colapsa hacia \texttt{nv} en limpio.
 \end{itemize}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{roc_comparativa_test_clean.png}
-\caption{Comparación de curvas ROC OVR macro-promedio (izquierda) y específica para melanoma (derecha) en \texttt{test} limpio.}
+\caption{Comparación de curvas ROC OVR macro-promedio (izquierda) y específica para melanoma (derecha) en \texttt{test} limpio para las cinco arquitecturas.}
 \label{fig:roc_comp}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{roc_vit_b_16_42_test_clean.png}
+\caption{Curvas ROC uno contra el resto (OVR) por clase en \texttt{test} limpio para ViT-B/16 (\texttt{seed=42}).}
+\label{fig:roc_vit}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{roc_convnext_tiny_42_test_clean.png}
+\caption{Curvas ROC uno contra el resto (OVR) por clase en \texttt{test} limpio para ConvNeXt-Tiny (\texttt{seed=42}).}
+\label{fig:roc_convnext}
 \end{figure}
 
 \begin{figure}[htbp]
@@ -173,36 +277,41 @@ El análisis por categoría revela dónde se origina la brecha entre modelos:
 \end{figure}
 \FloatBarrier
 
-Las curvas ROC OVR (Figuras~\ref{fig:roc_comp} y~\ref{fig:roc_resnet}--\ref{fig:roc_mobilenet}) corroboran un alto poder de ordenamiento probabilístico global ($\mathrm{AUC}_{\mathrm{OVR}}$ macro de 0.9596 en ResNet-18, 0.9587 en EfficientNet-B0 y 0.9407 en MobileNetV3-Small). En el análisis individual por clase, \texttt{mel} registra sistemáticamente el AUC más bajo de las siete categorías (0.8947 en ResNet-18, 0.9113 en EfficientNet-B0 y 0.8594 en MobileNetV3-Small), frente a valores superiores a 0.97 en \texttt{vasc}, \texttt{bcc} y \texttt{akiec}, y $\mathrm{AUC}_{\mathrm{OVR}} \ge 0.969$ en \texttt{df} (0.9692 en MobileNetV3-Small, 0.9708 en EfficientNet-B0 y 0.9882 en ResNet-18), lo cual confirma que el solapamiento morfológico de \texttt{mel} con \texttt{nv} y \texttt{bkl} constituye la principal barrera del problema.
+Las curvas ROC OVR (Figuras~\ref{fig:roc_comp} y~\ref{fig:roc_vit}--\ref{fig:roc_mobilenet}) confirman un ordenamiento probabilístico sobresaliente en las dos arquitecturas modernas ($\mathrm{AUC}_{\mathrm{OVR}}$ macro de \textbf{0.9717} en ConvNeXt-Tiny y \textbf{0.9658} en ViT-B/16, frente a 0.9596 en ResNet-18, 0.9587 en EfficientNet-B0 y 0.9407 en MobileNetV3-Small). Aun así, \texttt{mel} continúa registrando sistemáticamente el menor AUC de las siete categorías (desde 0.8594 en MobileNetV3-Small hasta \textbf{0.9220} en ConvNeXt-Tiny), lo que ratifica que el solapamiento morfológico \texttt{mel}--\texttt{nv}--\texttt{bkl} constituye la barrera diagnóstica dominante del conjunto HAM10000.
 
 \FloatBarrier
 \subsection{Comparación de sensibilidad ante ruido, desenfoque y mitigación espacial}
-La Tabla~\ref{tab:res_rob} reporta la estabilidad de Macro~F1 y las caídas máximas ($\Delta F1$ y $\Delta\mathrm{Rec.\ mel}$) frente a las cinco condiciones deterministas en \texttt{test}, mientras las Tablas~\ref{tab:res_mit} y~\ref{tab:res_mel_tradeoff} junto con la Figura~\ref{fig:comp_rob} cuantifican tanto la recuperación agregada como el intercambio entre \textit{Precision}, \textit{Recall} y falsos positivos en melanoma sobre \texttt{noise\_005}.
+La Tabla~\ref{tab:res_rob} reporta la estabilidad de Macro~F1 y las caídas máximas ($\Delta F1$ y $\Delta\mathrm{Rec.\ mel}$) frente a las cinco condiciones deterministas en \texttt{test}, mientras las Tablas~\ref{tab:res_mit} y~\ref{tab:res_mel_tradeoff} junto con la Figura~\ref{fig:comp_rob} cuantifican la recuperación agregada y el intercambio completo entre Macro~Prec., \textit{Precision}, \textit{Recall} y conteos TP/FP/FN en melanoma sobre \texttt{noise\_005} para las cinco arquitecturas.
 
 \begin{table}[htbp]\centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\caption{Comparación de robustez en Macro F1 bajo ruido gaussiano y desenfoque en \texttt{test} ($n=1\,503$).}
+\setlength{\tabcolsep}{2.3pt}
+\caption{Comparación de robustez en Macro~F1 bajo ruido gaussiano y desenfoque en \texttt{test} ($n=1\,503$).}
 \label{tab:res_rob}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}l*{7}{>{\centering\arraybackslash}X}@{}}
 \toprule
 \textbf{Arquitectura} & \textbf{\texttt{clean}} & \textbf{\texttt{noise\_002}} & \textbf{\texttt{noise\_005}} & \textbf{\texttt{blur\_1}} & \textbf{\texttt{blur\_2}} & \makecell{\textbf{$\Delta F1$}\\\textbf{máx.}} & \makecell{\textbf{$\Delta\mathrm{Rec.}$}\\\textbf{\texttt{mel} máx.}} \\ \midrule
-ResNet-18 & \textbf{0.6786} & \textbf{0.4561} & 0.2710 & \textbf{0.5769} & \textbf{0.4895} & +0.4076 & +0.4762 \\
-EfficientNet-B0 & 0.6778 & 0.2745 & 0.1201 & 0.5167 & 0.2815 & +0.5577 & +0.6607 \\
-MobileNetV3-Small & 0.5700 & 0.3580 & \textbf{0.3079} & 0.5398 & 0.3949 & +0.2621 & +0.3333 \\
+ViT-B/16 & \textbf{0.7758} & \textbf{0.7651} & \textbf{0.6400} & \textbf{0.7038} & 0.5491 & \textbf{+0.2267}$^{b}$ & \textbf{+0.2619}$^{b}$ \\
+ConvNeXt-Tiny & 0.7609 & 0.6286 & 0.4692 & 0.6876 & \textbf{0.5734} & +0.2917$^{n}$ & +0.4464$^{b}$ \\
+ResNet-18 & 0.6786 & 0.4561 & 0.2710 & 0.5769 & 0.4895 & +0.4076$^{n}$ & +0.4762$^{n}$ \\
+EfficientNet-B0 & 0.6778 & 0.2745 & 0.1201 & 0.5167 & 0.2815 & +0.5577$^{n}$ & +0.6607$^{n}$ \\
+MobileNetV3-Small & 0.5700 & 0.3580 & 0.3079 & 0.5398 & 0.3949 & +0.2621$^{n}$ & +0.3333$^{n}$ \\
 \bottomrule
 \end{tabularx}
+\par\smallskip{\scriptsize\raggedright Nota: $\Delta F1$ máx.\ y $\Delta\mathrm{Rec.\ mel}$ máx.\ denotan la mayor caída respecto a \texttt{clean} (en negrita la menor degradación). El superíndice indica la perturbación causante de dicha caída máxima: $^{n}$ = \texttt{noise\_005}, $^{b}$ = \texttt{blur\_2}.\par}
 \end{table}
 
 \begin{table}[htbp]\centering\footnotesize
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{1.9pt}
 \caption{Efecto agregado de la mitigación espacial determinista sobre \texttt{noise\_005} en \texttt{test} ($n=1\,503$).}
 \label{tab:res_mit}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}l*{9}{>{\centering\arraybackslash}X}@{}}
 \toprule
-\textbf{Arquitectura} & \multicolumn{3}{c}{\textbf{\texttt{noise\_005} (sin filtro)}} & \multicolumn{3}{c}{\textbf{\texttt{+median\_3}}} & \multicolumn{3}{c}{\textbf{\texttt{+gaussian\_1}}} \\
+\textbf{Arquitectura} & \multicolumn{3}{c}{\textbf{\texttt{noise\_005} (sin filtro)}} & \multicolumn{3}{c}{\textbf{+median\_3}} & \multicolumn{3}{c}{\textbf{+gaussian\_1}} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
  & \textbf{F1} & \makecell{\textbf{Rec.}\\\textbf{\texttt{mel}}} & \textbf{AUC} & \textbf{F1} & \makecell{\textbf{Rec.}\\\textbf{\texttt{mel}}} & \textbf{AUC} & \textbf{F1} & \makecell{\textbf{Rec.}\\\textbf{\texttt{mel}}} & \textbf{AUC} \\ \midrule
-ResNet-18 & 0.2710 & 0.1250 & 0.8655 & 0.4624 & 0.6190 & 0.9268 & \textbf{0.5104} & \textbf{0.6905} & \textbf{0.9342} \\
+ViT-B/16 & \textbf{0.6400} & \textbf{0.5298} & \textbf{0.9423} & \textbf{0.6590} & 0.4464 & \textbf{0.9425} & \textbf{0.6533} & 0.3512 & 0.9414 \\
+ConvNeXt-Tiny & 0.4692 & 0.3095 & 0.9276 & 0.5279 & 0.3274 & 0.9349 & 0.5942 & 0.4345 & \textbf{0.9462} \\
+ResNet-18 & 0.2710 & 0.1250 & 0.8655 & 0.4624 & \textbf{0.6190} & 0.9268 & 0.5104 & \textbf{0.6905} & 0.9342 \\
 EfficientNet-B0 & 0.1201 & 0.0000 & 0.4839 & 0.4383 & 0.3095 & 0.9090 & 0.4518 & 0.1250 & 0.9187 \\
 MobileNetV3-Small & 0.3079 & 0.0833 & 0.8966 & 0.3804 & 0.1964 & 0.9137 & 0.4505 & 0.2381 & 0.9202 \\
 \bottomrule
@@ -210,27 +319,35 @@ MobileNetV3-Small & 0.3079 & 0.0833 & 0.8966 & 0.3804 & 0.1964 & 0.9137 & 0.4505
 \end{table}
 
 \begin{table}[htbp]\centering\scriptsize
-\setlength{\tabcolsep}{3pt}
-\caption{Intercambio explícito entre Precision, Recall y falsos positivos en melanoma (\texttt{mel}, $n=168$) bajo \texttt{clean}, \texttt{noise\_005} y mitigación espacial.}
+\setlength{\tabcolsep}{2.8pt}
+\caption{Intercambio explícito entre Macro~Prec., \textit{Precision}, \textit{Recall} y conteos TP/FP/FN en melanoma (\texttt{mel}, $n=168$) bajo \texttt{clean}, \texttt{noise\_005} y mitigación espacial.}
 \label{tab:res_mel_tradeoff}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}l>{\ttfamily}l*{5}{>{\centering\arraybackslash}X}c@{}}
 \toprule
 \textbf{Arquitectura} & \textrm{\textbf{Condición}} & \makecell{\textbf{Macro}\\\textbf{Prec.}} & \makecell{\textbf{Macro}\\\textbf{F1}} & \makecell{\textbf{\texttt{mel}}\\\textbf{Prec.}} & \makecell{\textbf{\texttt{mel}}\\\textbf{Recall}} & \makecell{\textbf{\texttt{mel}}\\\textbf{F1}} & \textbf{TP / FP / FN (\texttt{mel})} \\ \midrule
+ViT-B/16 & clean & 0.7930 & 0.7758 & 0.7193 & 0.4881 & 0.5816 & 82 / 32 / 86 \\
+ViT-B/16 & noise\_005 & 0.7943 & 0.6400 & 0.6403 & 0.5298 & 0.5798 & 89 / 50 / 79 \\
+ViT-B/16 & +median\_3 & 0.7656 & 0.6590 & 0.5725 & 0.4464 & 0.5017 & 75 / 56 / 93 \\
+ViT-B/16 & +gaussian\_1 & 0.7419 & 0.6533 & 0.5566 & 0.3512 & 0.4307 & 59 / 47 / 109 \\ \midrule
+ConvNeXt-Tiny & clean & 0.7779 & 0.7609 & 0.4809 & 0.6726 & 0.5608 & 113 / 122 / 55 \\
+ConvNeXt-Tiny & noise\_005 & 0.5883 & 0.4692 & 0.5361 & 0.3095 & 0.3925 & 52 / 45 / 116 \\
+ConvNeXt-Tiny & +median\_3 & 0.7541 & 0.5279 & 0.5612 & 0.3274 & 0.4135 & 55 / 43 / 113 \\
+ConvNeXt-Tiny & +gaussian\_1 & 0.8058 & 0.5942 & 0.5069 & 0.4345 & 0.4679 & 73 / 71 / 95 \\ \midrule
 ResNet-18 & clean & 0.6591 & 0.6786 & 0.5233 & 0.6012 & 0.5596 & 101 / 92 / 67 \\
 ResNet-18 & noise\_005 & 0.4003 & 0.2710 & 0.6562 & 0.1250 & 0.2100 & 21 / 11 / 147 \\
 ResNet-18 & +median\_3 & 0.6233 & 0.4624 & 0.3675 & 0.6190 & 0.4612 & 104 / 179 / 64 \\
 ResNet-18 & +gaussian\_1 & 0.6084 & 0.5104 & 0.3648 & 0.6905 & 0.4774 & 116 / 202 / 52 \\ \midrule
 EfficientNet-B0 & clean & 0.6741 & 0.6778 & 0.4868 & 0.6607 & 0.5606 & 111 / 117 / 57 \\
-EfficientNet-B0 & noise\_005 & --- & 0.1201 & 0.0000 & 0.0000 & 0.0000 & 0 / 0 / 168 \\
-EfficientNet-B0 & +median\_3 & --- & 0.4383 & 0.4906 & 0.3095 & 0.3796 & 52 / 54 / 116 \\
-EfficientNet-B0 & +gaussian\_1 & --- & 0.4518 & 0.6364 & 0.1250 & 0.2090 & 21 / 12 / 147 \\ \midrule
+EfficientNet-B0 & noise\_005 & 0.1144 & 0.1201 & 0.0000 & 0.0000 & 0.0000 & 0 / 1 / 168 \\
+EfficientNet-B0 & +median\_3 & 0.4617 & 0.4383 & 0.4906 & 0.3095 & 0.3796 & 52 / 54 / 116 \\
+EfficientNet-B0 & +gaussian\_1 & 0.5306 & 0.4518 & 0.6364 & 0.1250 & 0.2090 & 21 / 12 / 147 \\ \midrule
 MobileNetV3-Small & clean & 0.6474 & 0.5700 & 0.4698 & 0.4167 & 0.4416 & 70 / 79 / 98 \\
-MobileNetV3-Small & noise\_005 & --- & 0.3079 & 0.7778 & 0.0833 & 0.1505 & 14 / 4 / 154 \\
-MobileNetV3-Small & +median\_3 & --- & 0.3804 & 0.7174 & 0.1964 & 0.3084 & 33 / 13 / 135 \\
-MobileNetV3-Small & +gaussian\_1 & --- & 0.4505 & 0.6780 & 0.2381 & 0.3524 & 40 / 19 / 128 \\
+MobileNetV3-Small & noise\_005 & 0.4408 & 0.3079 & 0.7778 & 0.0833 & 0.1505 & 14 / 4 / 154 \\
+MobileNetV3-Small & +median\_3 & 0.4513 & 0.3804 & 0.7174 & 0.1964 & 0.3084 & 33 / 13 / 135 \\
+MobileNetV3-Small & +gaussian\_1 & 0.5778 & 0.4505 & 0.6780 & 0.2381 & 0.3524 & 40 / 19 / 128 \\
 \bottomrule
 \end{tabularx}
-\par\smallskip{\scriptsize\raggedright Nota: los conteos TP/FP/FN de melanoma se calculan directamente sobre el soporte $n_{\mathrm{mel}}=168$ en \texttt{test} a partir de $\mathrm{TP}=n_{\mathrm{mel}}\cdot\mathrm{Recall}$ y $\mathrm{FP}=\mathrm{TP}/\mathrm{Prec.}-\mathrm{TP}$.\par}
+\par\smallskip{\scriptsize\raggedright Nota: los conteos TP/FP/FN de melanoma provienen directamente de las matrices de confusión $7\times 7$ registradas para $n_{\mathrm{mel}}=168$ en \texttt{test}. Nótese que EfficientNet-B0 bajo \texttt{noise\_005} registra exactamente 1 falso positivo desde \texttt{nv} (0/1/168).\par}
 \end{table}
 
 \begin{figure}[htbp]
@@ -241,17 +358,20 @@ MobileNetV3-Small & +gaussian\_1 & --- & 0.4505 & 0.6780 & 0.2381 & 0.3524 & 40 
 \end{figure}
 \FloatBarrier
 
-La degradación frente a perturbaciones revela contrastes marcados entre arquitecturas:
+La evaluación de robustez saca a la luz contrastes estructurales de gran valor científico:
 \begin{itemize}[leftmargin=1.4em,itemsep=3pt]
-\item \textbf{Fragilidad severa ante ruido gaussiano:} todas las redes sufren más ante ruido aditivo de alta frecuencia que ante desenfoque moderado. \textbf{EfficientNet-B0} resulta la más vulnerable: cae de 0.6778 a 0.2745 en \texttt{noise\_002} y colapsa hasta 0.1201 en \texttt{noise\_005} ($\Delta F1_{\max}=+0.5577$), anulando por completo la detección de melanoma (\textit{Precision} = 0.0000, \textit{Recall} = 0.0000; $\Delta\mathrm{Rec.\ mel}=+0.6607$; $\mathrm{AUC}_{\mathrm{OVR}}=0.4839$). Como hipótesis interpretativa plausible (pendiente de comprobar mediante ablación), esta caída puede asociarse a una mayor sensibilidad de sus bloques iniciales y módulos de atención de canales SE a texturas de alta frecuencia. MobileNetV3-Small presenta menor caída absoluta ($\Delta F1_{\max}=+0.2621$) y conserva 0.3079 en \texttt{noise\_005}, pero parte de una línea base limpia muy inferior (0.5700), por lo que no constituye una alternativa más capaz.
-\item \textbf{Estabilidad relativa ante desenfoque:} \textbf{ResNet-18} mantiene los valores absolutos más altos en \texttt{noise\_002} (0.4561), \texttt{blur\_1} (0.5769) y \texttt{blur\_2} (0.4895), mientras EfficientNet-B0 cae bruscamente ante desenfoque intenso (\texttt{blur\_2}: 0.2815). Como hipótesis interpretativa plausible, las conexiones residuales y filtros iniciales más amplios de ResNet-18 podrían tolerar mejor la atenuación de detalle fino sin perder estabilidad en \textit{logits}.
-\item \textbf{Mitigación parcial e intercambio Precision/Recall mediante filtrado espacial (Tablas~\ref{tab:res_mit} y~\ref{tab:res_mel_tradeoff}):} el prefiltrado determinista sin reentrenamiento aporta una ganancia en Macro~F1 sobre \texttt{noise\_005} de \textbf{$+0.14$ a $+0.33$} puntos con \texttt{+gaussian\_1} ($+0.1426$ en MobileNetV3-Small, $+0.2394$ en ResNet-18 y $+0.3317$ en EfficientNet-B0). No obstante, los resultados demuestran que \texttt{+gaussian\_1} constituye una \textbf{mitigación parcial} sujeta a un marcado compromiso operativo: en \textbf{ResNet-18}, \texttt{+gaussian\_1} eleva Macro~F1 de 0.2710 a \textbf{0.5104} (Macro~Prec.\ de 0.4003 a 0.6084), $\mathrm{AUC}_{\mathrm{OVR}}$ de 0.8655 a \textbf{0.9342} y el \textit{Recall} de melanoma de 0.1250 a \textbf{0.6905} (TP sube de 21 a 116), pero a costa de duplicar con creces los falsos positivos respecto a \texttt{clean} (de \textbf{92} a \textbf{202}), reduciendo la \textit{Precision} de melanoma de \textbf{0.5233} a \textbf{0.3648} (F1 \texttt{mel} = 0.4774 vs.\ 0.5596 limpio). De forma análoga, \texttt{+median\_3} eleva el \textit{Recall} de melanoma en ResNet-18 a 0.6190 (TP = 104) con 179 falsos positivos (Precision = 0.3675). En \textbf{EfficientNet-B0}, ambos filtros recuperan el ordenamiento probabilístico global ($\mathrm{AUC}$ sube de 0.4839 a 0.9090 con \texttt{+median\_3} y 0.9187 con \texttt{+gaussian\_1}), pero la cobertura de melanoma sigue deprimida (\textit{Recall} = 0.3095 con \texttt{+median\_3} y 0.1250 con \texttt{+gaussian\_1}). En \textbf{MobileNetV3-Small}, \texttt{+gaussian\_1} alcanza 0.4505 en Macro~F1 y 0.2381 en \textit{Recall} de melanoma (\textit{Precision} = 0.6780). El déficit residual frente a \texttt{clean} obedece al alisado de estructuras dermatoscópicas finas y al desplazamiento de frontera de decisión.
+\item \textbf{Robustez extrema de ViT-B/16 al ruido aditivo:} \textbf{ViT-B/16} prácticamente no se degrada en \texttt{noise\_002} (Macro~F1 = \textbf{0.7651}, caída de solo $-0.0107$; \textit{Accuracy} = 0.8503 y \textit{Recall} de \texttt{mel} = 0.5595, superiores incluso al limpio) y retiene \textbf{0.6400} en \texttt{noise\_005} sin ningún filtro (caída de $-0.1358$, con \texttt{mel} F1 = 0.5798 y $\mathrm{AUC}_{\mathrm{OVR}}$ = 0.9423). Su mayor vulnerabilidad relativa ocurre ante \textbf{desenfoque fuerte} (\texttt{blur\_2}: 0.5491), que aun así representa la menor caída máxima entre los cinco modelos ($\Delta F1_{\max}=+0.2267$, $\Delta\mathrm{Rec.\ mel}_{\max}=+0.2619$). Como hipótesis interpretativa plausible (no demostrada mediante ablación), el particionado en parches $16\times 16$ y la autoatención global podrían promediar perturbaciones pixel-a-pixel de alta frecuencia con mayor eficacia que las convoluciones iniciales estrechas.
+\item \textbf{Superioridad de ConvNeXt-Tiny ante desenfoque severo:} \textbf{ConvNeXt-Tiny} supera a las CNN base en todas las condiciones perturbadas y logra el \textbf{mejor valor global en \texttt{blur\_2}} (\textbf{0.5734} frente a 0.5491 en ViT-B/16 y 0.4895 en ResNet-18), además de alcanzar 0.6876 en \texttt{blur\_1} y 0.6286 en \texttt{noise\_002}. No obstante, su caída máxima de Macro~F1 ocurre en \texttt{noise\_005} (0.4692; $\Delta F1_{\max}=+0.2917$) y la mayor pérdida de sensibilidad de melanoma en \texttt{blur\_2} (de 0.6726 a 0.2262).
+\item \textbf{Fragilidad severa de las CNN clásicas y móviles ante ruido:} \textbf{EfficientNet-B0} colapsa de 0.6778 a 0.2745 en \texttt{noise\_002} y a \textbf{0.1201} en \texttt{noise\_005} ($\Delta F1_{\max}=+0.5577$, \texttt{mel} TP = 0, FP = 1, FN = 168, $\mathrm{AUC}_{\mathrm{OVR}}=0.4839$). ResNet-18 desciende a 0.2710 en \texttt{noise\_005} ($\Delta F1_{\max}=+0.4076$) y MobileNetV3-Small conserva 0.3079 desde una base limpia inferior (0.5700). Como hipótesis plausible, los módulos de atención de canales SE y las capas separables iniciales podrían amplificar el ruido gaussiano de alta frecuencia hacia las activaciones profundas.
+\item \textbf{Efecto diferenciado de la mitigación espacial (Tablas~\ref{tab:res_mit} y~\ref{tab:res_mel_tradeoff}):} el prefiltrado determinista sin reentrenamiento resulta muy beneficioso para las CNN degradadas por \texttt{noise\_005}: \texttt{+gaussian\_1} eleva el Macro~F1 de ConvNeXt-Tiny en $+0.1250$ (hasta \textbf{0.5942}, logrando el mayor $\mathrm{AUC}_{\mathrm{OVR}}$ bajo mitigación: \textbf{0.9462}), de ResNet-18 en $+0.2394$ (hasta 0.5104), de EfficientNet-B0 en $+0.3317$ (hasta 0.4518) y de MobileNetV3-Small en $+0.1426$ (hasta 0.4505). Sin embargo, implica un claro \textbf{intercambio Precision/Recall/FP}: en \textbf{ResNet-18}, \texttt{+gaussian\_1} dispara la sensibilidad de melanoma a \textbf{0.6905} (116/168), pero más que duplica los falsos positivos respecto a \texttt{clean} (de 92 a \textbf{202}; \textit{Precision} cae de 0.5233 a 0.3648). En \textbf{ViT-B/16}, ambos filtros producen solo mejoras marginales en Macro~F1 ($+0.0190$ con \texttt{+median\_3} hasta \textbf{0.6590}; $+0.0133$ con \texttt{+gaussian\_1} hasta 0.6533) a costa de \textit{reducir} el \textit{Recall} de melanoma respecto al ruido sin filtrar (de 0.5298 a 0.4464 y 0.3512), porque el suavizado atenúa rasgos finos ya filtrados por el mecanismo de parches.
 \end{itemize}
 
 \FloatBarrier
 \subsection{Síntesis comparativa condicionada al protocolo y hardware}
-\begin{tcolorbox}[resBox,title={Recomendación académica condicionada sobre GTX~1650 (\texttt{seed=42}, $n=1\,503$)}]
-Bajo la receta compartida (\texttt{configs/base.json}), precisión FP32 y presupuesto de 4~GiB de VRAM en GTX~1650, \textbf{ResNet-18} ofrece el mejor compromiso observado desempeño--latencia en HAM10000: registra Macro~F1 = \textbf{0.6786} (Macro~Prec.\ = 0.6591), \textit{Balanced Accuracy} = \textbf{0.7174}, \textit{Accuracy} = \textbf{0.8031} y $\mathrm{AUC}_{\mathrm{OVR}}$ = \textbf{0.9596}, entrena en menor tiempo (\textbf{127.5~s/época}), infiere con mediana \texttt{forward()} de \textbf{7.22~ms} (P95 = 8.09~ms; rango entre corridas $6.86$--$9.46$~ms) con 434.2~MiB de VRAM, conserva mejores métricas bajo desenfoque y ruido moderado, y alcanza la mayor recuperación tras mitigación parcial (\textbf{0.5104} Macro~F1 con \texttt{+gaussian\_1}, con el compromiso de elevar falsos positivos en melanoma de 92 a 202).\\[4pt]
-Sin embargo, la diferencia de 0.00084 en Macro~F1 frente a \textbf{EfficientNet-B0} (0.6778; Macro~Prec.\ = \textbf{0.6741}) \textbf{no demuestra superioridad estadística ni equivalencia} (IC95\% \textit{bootstrap} pareado por $1\,118$ \texttt{group\_id}: $[-0.0429, +0.0464]$). EfficientNet-B0 obtiene la mayor sensibilidad limpia en melanoma (\textbf{0.6607}) y F1 en \texttt{akiec} (0.7143), pero requiere mayor latencia (24.60~ms; rango $22.49$--$34.82$~ms), mayor VRAM (805.7~MiB) y exhibe extrema fragilidad frente a ruido aditivo. \textbf{MobileNetV3-Small} minimiza memoria (211.8~MiB), pero penaliza las categorías minoritarias (Macro~F1 = 0.5700; \texttt{mel} recall = 0.4167; \texttt{akiec} F1 = 0.2667) sin ofrecer ventaja de velocidad en esta GPU (22.40~ms; rango $15.26$--$22.40$~ms). Esta recomendación queda condicionada al protocolo, semilla única y hardware evaluado, y \textbf{no constituye validez ni indicación clínica}.
+\begin{tcolorbox}[resBox,title={Recomendación académica condicionada sobre GTX~1650 (\texttt{seed=42}, $n=1\,503$, 5 arquitecturas)}]
+Bajo la receta compartida (\texttt{configs/base.json}, \texttt{IMAGENET1K\_V1}), precisión FP32 y presupuesto de 4~GiB de VRAM en GTX~1650, \textbf{no existe un único ganador absoluto en todas las dimensiones}, sino una frontera de compromiso bien definida entre tres líderes:\\[4pt]
+$\bullet$ \textbf{ViT-B/16 (mejor Macro~F1 y robustez al ruido):} lidera en \textit{Accuracy} (\textbf{0.8483}), Macro~Prec.\ (\textbf{0.7930}), Macro~F1 (\textbf{0.7758}), \texttt{mel} Prec.\ (\textbf{0.7193}; 32~FP) y \texttt{mel} F1 (\textbf{0.5816}), \texttt{vasc} (F1 = \textbf{0.9756}, AUC = \textbf{1.0000}) y estabilidad frente a ruido gaussiano (\texttt{noise\_002}: \textbf{0.7651}; \texttt{noise\_005}: \textbf{0.6400}; \texttt{+median\_3}: \textbf{0.6590}). Sus limitaciones son el \textit{Recall} limpio bajo en melanoma (\textbf{0.4881}; 61 \texttt{mel$\to$nv}), sobreajuste en \texttt{val\_loss} (0.4979 $\to$ 1.1356), mayor latencia (28.00~ms) y mayor VRAM (2\,042.2~MiB).\\[3pt]
+$\bullet$ \textbf{ConvNeXt-Tiny (mejor compromiso global precisión--sensibilidad--eficiencia moderna):} empate estadístico en Macro~F1 con ViT-B/16 ($\Delta=0.0149$, IC95\% $[-0.0317, +0.0639]$), pero lidera en \textit{Balanced Accuracy} (\textbf{0.7699}), $\mathrm{AUC}_{\mathrm{OVR}}$ (\textbf{0.9717}), sensibilidad limpia en melanoma (\textbf{0.6726}; 113/168), \texttt{mel} AUC (\textbf{0.9220}), \texttt{df} Recall (\textbf{1.0000}; 17/17) y \texttt{blur\_2} (\textbf{0.5734}). Además, es \textbf{1.58$\times$ más rápida} que ViT-B/16 (17.76 vs.\ 28.00~ms), usa \textbf{3.08$\times$ menos parámetros} y \textbf{38.8\% menos VRAM} (1\,250.8~MiB).\\[3pt]
+$\bullet$ \textbf{ResNet-18 (menor latencia \texttt{batch=1}):} superada significativamente por ViT-B/16 y ConvNeXt-Tiny en Macro~F1 (0.6786), pero se mantiene como la opción más rápida en inferencia \texttt{forward()} (\textbf{7.22~ms}; $2.46\times$ vs.\ ConvNeXt-Tiny y $3.88\times$ vs.\ ViT-B/16) y entrenamiento activo (121.8~s/época). \textbf{EfficientNet-B0} empata estadísticamente con ResNet-18 (0.6778) pero es más lenta y colapsa bajo ruido. \textbf{MobileNetV3-Small} minimiza VRAM (211.8~MiB) pero penaliza severamente el Macro~F1 (0.5700). Esta síntesis queda condicionada al protocolo, semilla única y hardware evaluado, y \textbf{no constituye validez ni indicación clínica}.
 \end{tcolorbox}
 \FloatBarrier

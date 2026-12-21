@@ -4,7 +4,7 @@
 La configuración se conserva centralizada en \texttt{configs/base.json} para evitar hiperparámetros dispersos. El punto de partida común utiliza entrada $224\times224$, tamaño de lote 8 y un máximo de veinte épocas: dos para adaptar la cabeza clasificadora y hasta dieciocho de ajuste fino. La semilla inicial es 42.
 
 \begin{table}[htbp]\centering\small
-\caption{Configuración experimental compartida para las tres CNN (\texttt{configs/base.json}).}
+\caption{Configuración experimental compartida para las cinco arquitecturas (\texttt{configs/base.json}).}
 \begin{tabularx}{\textwidth}{@{}>{\bfseries\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Parámetro} & \textbf{Valor configurado} & \textbf{Propósito metodológico} \\ \midrule
@@ -37,7 +37,9 @@ La ponderación aumenta la contribución de clases escasas (como \texttt{df} con
 donde $\ell_{\mathrm{CE}}(z_i, y_i) = -\log p_{i,y_i}$. El campo \texttt{train\_loss} en \texttt{history.csv} registra el promedio por época de dichas medias por lote ($\frac{1}{M}\sum_{m=1}^{M}\mathcal{L}_{\mathrm{batch},m}$ sobre los $M$ lotes de entrenamiento). Por su parte, \texttt{val\_loss} corresponde a entropía cruzada sin ponderar sobre el conjunto completo de validación, mientras el criterio principal de selección permanece Macro F1 en \texttt{val}.
 
 \subsection{Memoria, precisión, checkpoints y reanudación}
-Se entrena una arquitectura a la vez utilizando \texttt{num\_workers=4} en Windows (\texttt{configs/base.json}) y \texttt{2} en Google Colab. En una comprobación puntual de sesión previa sobre Windows (sin script ni reporte independiente persistido en el repositorio) se verificó equivalencia bit-exacta entre \texttt{num\_workers=0} y \texttt{num\_workers=4} (idéntica semilla, secuencia de lotes, pérdidas y pesos finales), logrando reducir casi a la mitad el tiempo por época en la GTX~1650 al evitar cuellos de botella de lectura e iteración en disco. El último lote incompleto de \texttt{train} se descarta (\texttt{drop\_last=True}) para evitar lotes de tamaño 1 en \textit{BatchNorm}; \texttt{val} y \texttt{test} evalúan todas sus muestras íntegramente.
+Las corridas nuevas registran la media global del objetivo de entrenamiento, ponderada según la configuración, y una entropía cruzada sin pesos sobre las muestras procesadas durante el entrenamiento. Esta última comparte definición con \texttt{val\_loss}, aunque las muestras de entrenamiento reciben aumento y se observan mientras cambian los parámetros. El historial publicado solo contiene las métricas originales. Las figuras muestran por separado su objetivo de entrenamiento y la pérdida de validación.
+
+Se entrena una arquitectura a la vez con \texttt{num\_workers=4} en Windows. El cuaderno conserva ese valor de \texttt{configs/base.json} al usar el mismo protocolo en Colab. El piloto local de 0 frente a 4 trabajadores fue una comprobación de sesión sin reporte independiente. \texttt{drop\_last=True} descarta el lote incompleto de entrenamiento. Validación y prueba conservan todas las muestras.
 
 \begin{table}[htbp]\centering\small
 \caption{Artefactos generados durante el entrenamiento y reglas de reanudación segura (\texttt{engine.py}).}
@@ -45,8 +47,8 @@ Se entrena una arquitectura a la vez utilizando \texttt{num\_workers=4} en Windo
 \toprule
 \textbf{Artefacto} & \textbf{Contenido y función de trazabilidad} \\ \midrule
 \texttt{best.pt} & Pesos del modelo con mayor Macro F1 en \texttt{val}, configuración, \texttt{split\_sha256} e historial. \\
-\texttt{last.pt} & Estado completo de la última época (modelo, AdamW, planificador LR, estados RNG CPU/CUDA). \\
-\texttt{history.csv} & Registro por época con columnas reales: \texttt{epoch}, \texttt{stage}, \texttt{train\_loss}, \texttt{val\_loss}, \texttt{val\_macro\_f1}, \texttt{val\_accuracy}, \texttt{seconds} y \texttt{peak\_allocated\_mib}. \\
+\texttt{last.pt} & Estado de la última época: modelo, AdamW, AMP, configuración de la tasa de aprendizaje y RNG CPU/CUDA. \\
+\texttt{history.csv} & Pérdidas, desempeño de validación, duración y memoria por época. Las nuevas corridas añaden \texttt{train\_ce\_unweighted} y \texttt{train\_objective\_global}. \\
 \texttt{run.json} & Metadatos de entorno (GPU, PyTorch, CUDA), semilla, parámetros totales y pesos \texttt{IMAGENET1K\_V1}. \\
 \bottomrule
 \end{tabularx}

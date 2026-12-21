@@ -7,7 +7,7 @@ La robustez se entiende como estabilidad del desempeño frente a perturbaciones 
 Se establecen cinco condiciones deterministas aplicadas después de la adaptación geométrica $224\times224$ y antes de la normalización a tensores: referencia limpia, ruido gaussiano aditivo ($\sigma=0.02$ y $\sigma=0.05$ sobre intensidades en $[0,1]$ con recorte válido) y desenfoque gaussiano (radios 1 y 2 píxeles).
 
 \begin{table}[htbp]\centering\small
-\caption{Condiciones deterministas de robustez comunes a las tres arquitecturas (\texttt{data.py}).}
+\caption{Condiciones deterministas de robustez comunes a las cinco arquitecturas (\texttt{data.py}).}
 \begin{tabularx}{\textwidth}{@{}>{\ttfamily}p{2.4cm}p{4.3cm}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{\textrm{Código}} & \textbf{Transformación} & \textbf{Intensidad} & \textbf{Control de reproducibilidad} \\ \midrule
@@ -20,7 +20,7 @@ blur\_2 & Desenfoque gaussiano & Radio 2 píxeles & Filtro \texttt{GaussianBlur}
 \end{tabularx}
 \end{table}
 
-La semilla de ruido se calcula con SHA-256 a partir de $(\text{semilla}, \texttt{image\_id}, \text{condición})$, asegurando que ResNet-18, EfficientNet-B0 y MobileNetV3-Small reciban exactamente la misma perturbación en cada muestra.
+La semilla de ruido se calcula con SHA-256 a partir de $(\text{semilla}, \texttt{image\_id}, \text{condición})$, asegurando que las cinco arquitecturas (ResNet-18, EfficientNet-B0, MobileNetV3-Small, ConvNeXt-Tiny y ViT-B/16) reciban exactamente la misma perturbación en cada muestra.
 
 \figura{09_robustez.png}{1.0}{Ilustración de las cinco condiciones deterministas de robustez sobre una imagen de \texttt{train}. Describe el protocolo; no representa desempeño predictivo.}
 

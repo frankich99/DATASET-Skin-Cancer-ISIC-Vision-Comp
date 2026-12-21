@@ -257,7 +257,7 @@ def figuras_dataset(data_root, split_path, output):
         ("1. Ingesta", "Originales HAM10000\n10 015 JPEG + CSV"),
         ("2. Auditoría", "Correspondencia, SHA-256\ny barrido RMSE < 4.5"),
         ("3. Split fijo", "StratifiedGroupKFold\n70/15/15 · 7 470 grupos"),
-        ("4. Entrenamiento", "3 CNN (IMAGENET1K_V1)\nReceta base.json (seed 42)"),
+        ("4. Entrenamiento", "5 modelos (4 CNN + ViT)\nIMAGENET1K_V1 · seed 42"),
         ("5. Evaluación", "Macro F1, Bal. Acc., AUC\n+ 5 condiciones de ruido"),
     ]
     box_w, box_h = 0.162, 0.45
@@ -290,43 +290,67 @@ def figuras_dataset(data_root, split_path, output):
     save(fig, output, "10_pipeline.png")
 
     # 11_arquitecturas.png
-    fig, axes = plt.subplots(1, 3, figsize=(13.5, 5.8))
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.84, bottom=0.09, wspace=0.14)
+    fig, axes = plt.subplots(1, 5, figsize=(17.2, 5.6))
+    fig.subplots_adjust(left=0.015, right=0.985, top=0.83, bottom=0.09, wspace=0.09)
     specs = [
         (
             "ResNet-18",
-            "11 180 103 parámetros · 147 MiB*",
+            "11.18M params · 147 MiB*",
             COLOR,
             [
-                ("Entrada RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
-                ("Stem: Conv 7×7 + BN + MaxPool", COLOR_CARD, COLOR_FOURTH),
-                ("4 Etapas Residuales (bloques 3×3)", COLOR_CARD, COLOR_FOURTH),
-                ("Global AvgPool → vector 512-d", COLOR_CARD, COLOR_FOURTH),
-                ("Cabeza adaptada: Linear(512 → 7)", COLOR_CARD_WARM, COLOR_ALT),
+                ("RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
+                ("Stem: Conv 7×7 + BN + Pool", COLOR_CARD, COLOR_FOURTH),
+                ("4 Etapas Residuales 3×3", COLOR_CARD, COLOR_FOURTH),
+                ("Global AvgPool → 512-d", COLOR_CARD, COLOR_FOURTH),
+                ("Linear(512 → 7)", COLOR_CARD_WARM, COLOR_ALT),
             ],
         ),
         (
             "EfficientNet-B0",
-            "4 016 515 parámetros · 208 MiB*",
+            "4.02M params · 208 MiB*",
             COLOR_ALT,
             [
-                ("Entrada RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
+                ("RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
                 ("Stem: Conv 3×3 + BN + SiLU", COLOR_CARD, COLOR_FOURTH),
-                ("Bloques MBConv + Atención SE", COLOR_CARD, COLOR_FOURTH),
-                ("Global AvgPool + Dropout(0.2) → 1280-d", COLOR_CARD, COLOR_FOURTH),
-                ("Cabeza adaptada: Linear(1280 → 7)", COLOR_CARD_WARM, COLOR_ALT),
+                ("MBConv + Atención SE", COLOR_CARD, COLOR_FOURTH),
+                ("AvgPool + Drop(0.2) → 1280-d", COLOR_CARD, COLOR_FOURTH),
+                ("Linear(1280 → 7)", COLOR_CARD_WARM, COLOR_ALT),
             ],
         ),
         (
             "MobileNetV3-Small",
-            "1 525 031 parámetros · 58 MiB*",
+            "1.53M params · 58 MiB*",
             COLOR_THIRD,
             [
-                ("Entrada RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
+                ("RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
                 ("Stem: Conv 3×3 + h-swish", COLOR_CARD, COLOR_FOURTH),
-                ("Cuellos invertidos DW-Sep + SE", COLOR_CARD, COLOR_FOURTH),
-                ("Pool → Linear(576→1024) + h-swish + Drop", COLOR_CARD, COLOR_FOURTH),
-                ("Cabeza adaptada: Linear(1024 → 7)", COLOR_CARD_WARM, COLOR_ALT),
+                ("DW-Sep inv. + SE", COLOR_CARD, COLOR_FOURTH),
+                ("Pool → 576→1024 + Drop", COLOR_CARD, COLOR_FOURTH),
+                ("Linear(1024 → 7)", COLOR_CARD_WARM, COLOR_ALT),
+            ],
+        ),
+        (
+            "ConvNeXt-Tiny",
+            "27.83M params · 554 MiB*",
+            "#7c3aed",
+            [
+                ("RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
+                ("Patchify 4×4 + LayerNorm", COLOR_CARD, COLOR_FOURTH),
+                ("DWConv 7×7 + GELU + LN", COLOR_CARD, COLOR_FOURTH),
+                ("AvgPool + LayerNorm → 768-d", COLOR_CARD, COLOR_FOURTH),
+                ("Linear(768 → 7)", COLOR_CARD_WARM, COLOR_ALT),
+            ],
+        ),
+        (
+            "ViT-B/16",
+            "85.80M params · 1 661 MiB*",
+            "#d97706",
+            [
+                ("RGB 224×224×3", COLOR_CARD_ALT, COLOR_FOURTH),
+                ("196 parches 16×16 + [CLS]", COLOR_CARD, COLOR_FOURTH),
+                ("12 capas MHSA + MLP + LN", COLOR_CARD, COLOR_FOURTH),
+                ("Token [CLS] → 768-d", COLOR_CARD, COLOR_FOURTH),
+                ("Linear(768 → 7)", COLOR_CARD_WARM, COLOR_ALT),
             ],
         ),
     ]
@@ -334,26 +358,26 @@ def figuras_dataset(data_root, split_path, output):
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
         ax.axis("off")
-        ax.add_patch(FancyBboxPatch((0.03, 0.02), 0.94, 0.95,
+        ax.add_patch(FancyBboxPatch((0.025, 0.02), 0.95, 0.95,
                                     boxstyle="round,pad=0.015,rounding_size=0.03",
                                     fc="white", ec=COLOR_BORDER, lw=1.3))
-        ax.text(0.5, 0.92, title, ha="center", va="center", fontsize=12.5, fontweight="bold", color=accent)
-        ax.text(0.5, 0.855, subtitle, ha="center", va="center", fontsize=9.3, color=COLOR_FOURTH, fontweight="bold")
+        ax.text(0.5, 0.92, title, ha="center", va="center", fontsize=11.0, fontweight="bold", color=accent)
+        ax.text(0.5, 0.855, subtitle, ha="center", va="center", fontsize=8.4, color=COLOR_FOURTH, fontweight="bold")
         ys = np.linspace(0.73, 0.11, len(blocks))
         for j, (label, fc, ec) in enumerate(blocks):
             is_last = j == len(blocks) - 1
-            ax.add_patch(FancyBboxPatch((0.08, ys[j] - 0.052), 0.84, 0.104,
+            ax.add_patch(FancyBboxPatch((0.06, ys[j] - 0.052), 0.88, 0.104,
                                         boxstyle="round,pad=0.01,rounding_size=0.022",
-                                        fc=fc, ec=ec, lw=1.7 if is_last else 1.2))
-            ax.text(0.5, ys[j], label, ha="center", va="center", fontsize=9.2,
+                                        fc=fc, ec=ec, lw=1.7 if is_last else 1.15))
+            ax.text(0.5, ys[j], label, ha="center", va="center", fontsize=8.4,
                     fontweight="bold" if is_last else "normal", color=COLOR_TEXT)
             if j < len(blocks) - 1:
                 ax.annotate("", xy=(0.5, ys[j + 1] + 0.058), xytext=(0.5, ys[j] - 0.058),
-                            arrowprops=dict(arrowstyle="-|>,head_width=0.28,head_length=0.4", color=COLOR, lw=1.4))
-    fig.suptitle("Esquema estructural comparativo de las tres CNN adaptadas (pesos base IMAGENET1K_V1)",
+                            arrowprops=dict(arrowstyle="-|>,head_width=0.25,head_length=0.38", color=accent, lw=1.35))
+    fig.suptitle("Esquema estructural comparativo de las cinco arquitecturas adaptadas (4 CNN + ViT · IMAGENET1K_V1)",
                  y=0.95, fontsize=13.5, fontweight="bold", color=COLOR_TEXT)
-    fig.text(0.5, 0.025, "*VRAM asignada medida en prueba sintética GPU (batch 2, FP32, 224×224). Diagrama conceptual de etapas.",
-             ha="center", va="center", fontsize=9.3, color=COLOR_FOURTH, style="italic")
+    fig.text(0.5, 0.025, "*VRAM pico asignada medida en prueba sintética GPU (batch 2, FP32, 224×224). Diagrama conceptual de etapas.",
+             ha="center", va="center", fontsize=9.2, color=COLOR_FOURTH, style="italic")
     save(fig, output, "11_arquitecturas.png")
 
     guardar_json(output / "figuras_manifest.json", {
@@ -367,32 +391,42 @@ _MODEL_LABELS = {
     "resnet18": "ResNet-18",
     "efficientnet_b0": "EfficientNet-B0",
     "mobilenet_v3_small": "MobileNetV3-Small",
+    "convnext_tiny": "ConvNeXt-Tiny",
+    "vit_b_16": "ViT-B/16",
 }
 _MODEL_COLORS = {
     "resnet18": "#1b4965",
     "efficientnet_b0": "#e07a5f",
     "mobilenet_v3_small": "#2a9d8f",
+    "convnext_tiny": "#7c3aed",
+    "vit_b_16": "#d97706",
 }
 _MODEL_BAR_COLORS = {
     "resnet18": "#1b4965",
     "efficientnet_b0": "#e07a5f",
     "mobilenet_v3_small": "#2a9d8f",
+    "convnext_tiny": "#7c3aed",
+    "vit_b_16": "#d97706",
 }
 _MODEL_HATCHES = {
     "resnet18": None,
     "efficientnet_b0": None,
     "mobilenet_v3_small": None,
+    "convnext_tiny": None,
+    "vit_b_16": None,
 }
 _MODEL_MARKERS = {
     "resnet18": "o",
     "efficientnet_b0": "s",
     "mobilenet_v3_small": "^",
+    "convnext_tiny": "D",
+    "vit_b_16": "v",
 }
-_EXTRA_COLORS = ("#457b9d", "#d97706", "#7c3aed", "#c1121f", "#0f766e")
-_EXTRA_BAR_COLORS = ("#457b9d", "#d97706", "#7c3aed", "#c1121f", "#0f766e")
+_EXTRA_COLORS = ("#457b9d", "#c1121f", "#0f766e", "#64748b", "#9333ea")
+_EXTRA_BAR_COLORS = ("#457b9d", "#c1121f", "#0f766e", "#64748b", "#9333ea")
 _EXTRA_HATCHES = (None, None, None, None, None)
-_EXTRA_MARKERS = ("D", "v", "P", "X", "*")
-_LINE_STYLES = ("-", "--", "-.", (0, (3, 1, 1, 1)))
+_EXTRA_MARKERS = ("P", "X", "*", "h", "<")
+_LINE_STYLES = ("-", "--", "-.", (0, (3, 1, 1, 1)), (0, (5, 1.5)))
 _CLASS_COLORS = ("#1b4965", "#e07a5f", "#2a9d8f", "#d97706", "#c1121f", "#457b9d", "#7c3aed")
 _CLASS_STYLES = (
     (_CLASS_COLORS[0], "--", "o"),
@@ -651,40 +685,43 @@ def _graficar_curvas_historia(runs, output):
         rows = leer_csv(history)
         if not rows:
             continue
-        fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.5))
-        fig.subplots_adjust(wspace=0.22, top=0.84)
+        fig, axes = plt.subplots(1, 3, figsize=(13.3, 4.5))
+        fig.subplots_adjust(wspace=0.32, top=0.80, bottom=0.16)
         epochs = [int(r["epoch"]) for r in rows]
-        axes[0].plot(
-            epochs, [float(r["train_loss"]) for r in rows],
-            color="#1b4965", ls="-", marker="o", markersize=4.5, lw=2.0, label="Train ponderada",
-        )
-        axes[0].plot(
-            epochs, [float(r["val_loss"]) for r in rows],
-            color="#e07a5f", ls="--", marker="s", markersize=4.5, lw=2.0, label="Val no ponderada",
-        )
-        axes[0].set_xlabel("Época", fontsize=10.5, fontweight="bold", color=COLOR_TEXT)
-        axes[0].set_ylabel("Pérdida", fontsize=10.5, fontweight="bold", color=COLOR_TEXT)
-        axes[0].xaxis.set_major_locator(MaxNLocator(integer=True))
-        axes[0].set_title("Evolución de la pérdida", fontsize=11, fontweight="bold", pad=8, color=COLOR_TEXT)
-        _estilizar(axes[0], "y")
-        axes[0].legend(frameon=True, facecolor="white", edgecolor=COLOR_BORDER, fontsize=9)
-
+        train_ce = [float(r["train_ce_unweighted"]) if r.get("train_ce_unweighted") else np.nan for r in rows]
+        objective = [float(r["train_objective_global"]) if r.get("train_objective_global") else np.nan for r in rows]
+        historical = [float(r["train_loss"]) if np.isnan(value) else np.nan for r, value in zip(rows, objective)]
+        for values, label, color in ((historical, "Media por lote (histórica)", "#457b9d"),
+                                     (objective, "Media global", "#1b4965")):
+            if np.isfinite(values).any():
+                axes[0].plot(epochs, values, color=color, marker="o", label=label)
+        axes[0].set_title("Objetivo de entrenamiento", fontsize=10, fontweight="bold", color=COLOR_TEXT)
+        axes[0].legend(frameon=True, facecolor="white", edgecolor=COLOR_BORDER, fontsize=8)
         axes[1].plot(
+            epochs, [float(r["val_loss"]) for r in rows],
+            color="#e07a5f", ls="--", marker="s", markersize=4.5, lw=2.0, label="Validación",
+        )
+        if np.isfinite(train_ce).any():
+            axes[1].plot(epochs, train_ce, color="#1b4965", marker="o", label="Train con aumento")
+        axes[1].set_title("Entropía cruzada sin pesos", fontsize=10, fontweight="bold", color=COLOR_TEXT)
+        axes[1].legend(frameon=True, facecolor="white", edgecolor=COLOR_BORDER, fontsize=9)
+
+        axes[2].plot(
             epochs, [float(r["val_macro_f1"]) for r in rows],
             color="#2a9d8f", ls="-", marker="o", markersize=4.5, lw=2.0, label="Val Macro F1",
         )
         if all(r.get("val_accuracy") not in (None, "") for r in rows):
-            axes[1].plot(
+            axes[2].plot(
                 epochs, [float(r["val_accuracy"]) for r in rows],
                 color="#457b9d", ls="--", marker="^", markersize=4.5, lw=1.9, label="Val Accuracy",
             )
-        axes[1].set_xlabel("Época", fontsize=10.5, fontweight="bold", color=COLOR_TEXT)
-        axes[1].set_ylabel("Métrica de validación", fontsize=10.5, fontweight="bold", color=COLOR_TEXT)
-        axes[1].xaxis.set_major_locator(MaxNLocator(integer=True))
-        axes[1].set_ylim(0, 1.03)
-        axes[1].set_title("Desempeño por época", fontsize=11, fontweight="bold", pad=8, color=COLOR_TEXT)
-        _estilizar(axes[1], "y")
-        axes[1].legend(frameon=True, facecolor="white", edgecolor=COLOR_BORDER, fontsize=9, loc="lower right")
+        axes[2].set_ylim(0, 1.03)
+        axes[2].set_title("Desempeño en validación", fontsize=10, fontweight="bold", color=COLOR_TEXT)
+        axes[2].legend(frameon=True, facecolor="white", edgecolor=COLOR_BORDER, fontsize=9, loc="lower right")
+        for ax in axes:
+            ax.set_xlabel("Época", fontsize=10.5, fontweight="bold", color=COLOR_TEXT)
+            ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+            _estilizar(ax, "y")
 
         fig.suptitle(f"Curvas de entrenamiento · {history.parent.name}", fontsize=12.5, fontweight="bold", y=0.96, color=COLOR_TEXT)
         save(fig, output, f"curvas_{history.parent.name}.png")
@@ -709,8 +746,8 @@ def _graficar_comparacion_metricas(records, output):
     main_rows = [r for r in clean_none if r["split"] == main_split]
     models = _ordered_models([r["model"] for r in main_rows])
 
-    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.8), gridspec_kw={"width_ratios": [1.65, 1.0]})
-    fig.subplots_adjust(wspace=0.25, top=0.77, bottom=0.14)
+    fig, axes = plt.subplots(1, 2, figsize=(17.2, 6.2), gridspec_kw={"width_ratios": [1.58, 1.16]})
+    fig.subplots_adjust(wspace=0.25, top=0.73, bottom=0.16)
 
     metrics_spec = (
         ("accuracy", "Accuracy"),
@@ -746,8 +783,8 @@ def _graficar_comparacion_metricas(records, output):
     axes[0].set_title(f"Desempeño predictivo ({main_split}, clean)", fontsize=11.5, fontweight="bold", pad=28, color=COLOR_TEXT)
     _estilizar(axes[0], "y")
     axes[0].legend(
-        frameon=True, facecolor="white", edgecolor=COLOR_BORDER, fontsize=8.6,
-        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=min(3, max(1, n_models)),
+        frameon=True, facecolor="white", edgecolor=COLOR_BORDER, fontsize=8.3,
+        loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=min(5, max(1, n_models)),
     )
 
     lat_vals = {m: _mean_or_none([r for r in main_rows if r["model"] == m], "latency_median_ms") for m in models}
@@ -775,11 +812,11 @@ def _graficar_comparacion_metricas(records, output):
         )
         axes[1].bar_label(
             b1, labels=[f"{lat_vals[m]:.2f}" if lat_vals[m] is not None else "N/D" for m in models],
-            padding=3, fontsize=8.2, color=COLOR_TEXT,
+            padding=3, fontsize=7.6, color=COLOR_TEXT,
         )
         ax_vram.bar_label(
             b2, labels=[f"{vram_vals[m]:.0f}" if vram_vals[m] is not None else "N/D" for m in models],
-            padding=3, fontsize=8.2, color=COLOR_TEXT,
+            padding=3, fontsize=7.6, color=COLOR_TEXT,
         )
         axes[1].set_ylabel("Latencia mediana (ms)", fontsize=10, fontweight="bold", color="#1b4965")
         ax_vram.set_ylabel("VRAM pico (MiB)", fontsize=10, fontweight="bold", color="#e07a5f")
@@ -970,7 +1007,7 @@ def comparar(runs, output, evaluation_subdir=None):
     keys = [(r["model"], r["seed"], r["split"], r["condition"], r["mitigation"]) for r in records]
     if len(set(keys)) != len(keys):
         raise ValueError("Evaluaciones duplicadas; seleccione --subcarpeta-evaluacion o separe las raíces.")
-    hardware = {(r.get("evaluation_device", "cuda" if r.get("environment", {}).get("gpu") else "cpu"),
+    hardware = {(r.get("evaluation_device") or ("cuda" if r.get("environment", {}).get("gpu") else "cpu"),
                  r.get("environment", {}).get("gpu"), r.get("environment", {}).get("torch")) for _, r, _, _ in loaded}
     if len(hardware) > 1:
         raise ValueError("No se compara eficiencia de dispositivos/entornos mezclados; separe las raíces.")
